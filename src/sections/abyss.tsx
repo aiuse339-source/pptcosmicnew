@@ -89,59 +89,76 @@ function BH2D({ caption }: { caption?: string }) {
   return <canvas ref={ref} className="absolute inset-0 h-full w-full" />;
 }
 
-/* ================================================================== 10 · What Is a Black Hole? */
+/* ================================================================== 10 · What Is a Black Hole? (Full-bleed Hero Stage) */
 export function S10({ index }: SectionProps) {
   const active = useActive(index);
-  const { state: orbit, ref } = useOrbit({ dist: 70, goalDist: 70, minDist: 14, maxDist: 90, auto: 0.05, pitch: 0.18, yaw: 0.9 });
+  const { state: orbit, ref } = useOrbit({ dist: 72, goalDist: 72, minDist: 14, maxDist: 90, auto: 0.045, pitch: 0.16, yaw: 0.85 });
   useEffect(() => {
     if (!active) {
-      orbit.dist = 70;
-      orbit.goalDist = 70;
+      orbit.dist = 72;
+      orbit.goalDist = 72;
       return;
     }
     const id = setTimeout(() => {
-      orbit.goalDist = 30;
-    }, 900);
+      orbit.goalDist = 28;
+    }, 850);
     return () => clearTimeout(id);
   }, [active, orbit]);
   return (
-    <Page>
-      <div className="grid items-center gap-7 lg:grid-cols-[minmax(320px,0.8fr)_1.2fr] lg:gap-10">
-        <div className="space-y-4">
+    <div ref={ref} data-liquid="strong" className="relative min-h-[100svh] w-full overflow-hidden bg-[#020307]">
+      {/* Full-bleed black hole stage */}
+      <SceneBox
+        index={index}
+        className="absolute inset-0"
+        camera={{ fov: 44, position: [0, 0, 72] }}
+        fallback={<BH2D caption="Black hole · Schwarzschild" />}
+      >
+        <OrbitRigInline state={orbit} />
+        <BHGroup rs={1} diskBoost={1.12} />
+      </SceneBox>
+
+      {/* Subtle directional scrim for crisp editorial legibility */}
+      <div
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background:
+            "linear-gradient(90deg, rgba(2,3,7,0.88) 0%, rgba(2,3,7,0.62) 34%, rgba(2,3,7,0.08) 64%, transparent 100%), linear-gradient(180deg, rgba(2,3,7,0.5) 0%, transparent 18%, transparent 78%, rgba(2,3,7,0.72) 100%)",
+        }}
+      />
+
+      {/* Minimalist floating editorial column */}
+      <div className="pointer-events-none relative z-10 flex min-h-[100svh] w-full flex-col justify-between px-[5vw] pb-24 pt-24 md:pl-[max(7.5vw,76px)] md:pr-[6vw]">
+        <div className="pointer-events-auto max-w-[490px] space-y-5">
           <Head index={index} active={active} title="What Is a Black Hole?" />
-          <P active={active} delay={0.45}>
-            A black hole is a region of spacetime where gravity is so strong that <strong>nothing inside the event horizon can escape</strong> — not light, not radio signals, not matter. It is not a cosmic vacuum cleaner: at the same distance, a black hole pulls exactly like a star of the same mass, governed by the same <Term id="general-relativity">general relativity</Term> that describes the wider Universe.
+          <P active={active} delay={0.4}>
+            A region of spacetime where gravity is so strong that <strong>nothing inside the event horizon can escape</strong> — not light, not signals, not matter. It is not a cosmic vacuum cleaner: at distance, it pulls exactly like a star of the same mass under <Term id="general-relativity">general relativity</Term>.
           </P>
           <Bullets
             active={active}
-            delay={0.6}
+            delay={0.55}
             items={[
-              { h: "The event horizon.", t: <>The one-way boundary. For a non-spinning hole it sits at the <Term id="schwarzschild">Schwarzschild radius</Term> r = Rₛ = 2GM/c² — about 2.95 km per solar mass <Cite id="schwarzschild1916" />.</> },
-              { h: "Extreme curvature.", t: "Mass packed into a region smaller than its own Schwarzschild radius: the Sun would need to shrink to ≈2.95 km across (Earth to ≈8.9 mm)." },
-              { h: "Why light can't escape.", t: "Inside the horizon, all possible future paths point inward — spacetime geometry itself forces every trajectory toward the centre." },
+              { h: "Event horizon.", t: <>One-way boundary at Rₛ = 2GM/c² ≈ 2.95 km/M☉ <Cite id="schwarzschild1916" />.</> },
+              { h: "Extreme curvature.", t: "Mass packed inside its own Schwarzschild radius — the Sun compressed to ≈2.95 km across (Earth to ≈8.9 mm)." },
+              { h: "Not a tear in space.", t: "Spacetime is continuous everywhere; the horizon is a causal boundary, not a hole." },
             ]}
           />
-          <Reveal active={active} delay={0.95} className="grid grid-cols-3 gap-4 border-t hairline pt-4">
-            <Stat active={active} value={2.95} decimals={2} suffix=" km" label="Rₛ of one solar mass" />
-            <Stat active={active} value={8.9} decimals={1} suffix=" mm" label="Rₛ of the Earth" />
-            <Stat active={active} value={21.2} decimals={1} suffix=" M☉" label="Cygnus X-1 mass" note="Miller-Jones+ 2021" />
+          <Reveal active={active} delay={0.85} className="pt-1">
+            <Tag kind="illustrative">Interactive 3D · Drag to orbit · Ctrl+scroll to zoom</Tag>
           </Reveal>
-          <Callout title="Not a hole in spacetime" tone="amber">
-            Spacetime is continuous everywhere. The horizon is a causal boundary, not a tear — and “nothing escapes” applies only to the region <i>inside</i> it. <Cite id="cygx1" />
-          </Callout>
         </div>
-        <Reveal active={active} delay={0.3} y={40} className="h-[min(66svh,640px)] min-h-[360px]">
-          <div ref={ref} data-liquid="strong" className="relative h-full overflow-hidden rounded-2xl border hairline bg-black">
-            <SceneBox index={index} className="absolute inset-0" camera={{ fov: 45, position: [0, 0, 70] }} fallback={<BH2D caption="Black hole · Schwarzschild" />}>
-              <OrbitRigInline state={orbit} />
-              <BHGroup rs={1} diskBoost={1.05} />
-            </SceneBox>
-            <div className="absolute left-3 top-3"><Tag kind="illustrative">Schematic · lensed starfield, not a simulation</Tag></div>
-            <div className="pointer-events-none absolute bottom-3 left-4 font-mono text-[9.5px] uppercase tracking-[0.14em] text-ink/40">Drag to orbit · Ctrl+scroll to zoom</div>
+
+        <Reveal active={active} delay={0.7} className="pointer-events-auto flex flex-wrap items-end justify-between gap-6 border-t hairline pt-5">
+          <div className="grid grid-cols-3 gap-6 sm:gap-10">
+            <Stat active={active} value={2.95} decimals={2} suffix=" km" label="Rₛ of 1 M☉" />
+            <Stat active={active} value={8.9} decimals={1} suffix=" mm" label="Rₛ of Earth" />
+            <Stat active={active} value={21.2} decimals={1} suffix=" M☉" label="Cygnus X-1" note="Miller-Jones+ 2021" />
+          </div>
+          <div className="hidden max-w-[320px] text-right font-mono text-[9.5px] leading-relaxed text-ink/48 lg:block">
+            Lensed starfield &amp; Doppler-beamed disk schematic <Cite id="cygx1" />
           </div>
         </Reveal>
       </div>
-    </Page>
+    </div>
   );
 }
 
@@ -325,45 +342,63 @@ const PART_LIST = [
 
 export function S12({ index }: SectionProps) {
   const active = useActive(index);
-  const [part, setPart] = useState<string | null>("horizon");
+  const [part, setPart] = useState<string>("horizon");
   const { state: orbit, ref } = useOrbit({ dist: 34, goalDist: 34, minDist: 16, maxDist: 70, auto: 0.1, pitch: 0.14, yaw: 0.4 });
-  const info = PART_LIST.find((p) => p.k === part);
   return (
     <Page>
-      <div className="grid items-center gap-7 lg:grid-cols-[minmax(300px,0.66fr)_1.34fr] lg:gap-10">
-        <div className="space-y-4">
-          <Head index={index} active={active} title="Anatomy of a Black Hole" />
-          <P active={active} delay={0.45}>
-            Select a feature to locate it on the model. <strong>Not every black hole looks like this</strong> — a quiet, isolated hole has no glowing disk and no jets; only the horizon and the lensing are always there.
-          </P>
-          <div className="flex flex-wrap gap-2">
-            {PART_LIST.map((p) => (
-              <button key={p.k} onClick={() => setPart(part === p.k ? null : p.k)} aria-pressed={part === p.k} className={cn("rounded-full border px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.12em] transition-all", part === p.k ? "border-amber bg-amber/15 text-amber shadow-[0_0_18px_rgba(255,193,107,0.35)]" : "border-white/12 bg-void/60 text-ink/60 hover:border-white/35 hover:text-ink")}>
-                {p.label}
-              </button>
-            ))}
-          </div>
-          <AnimatePresence mode="wait">
-            {info && (
-              <motion.div key={info.k} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.4 }}>
-                <Panel className="p-4">
-                  <div className="mono-label !text-[9.5px] !text-amber">{info.label}</div>
-                  <p className="mt-1.5 text-[12.5px] leading-relaxed text-ink/80">{info.desc}</p>
-                </Panel>
-              </motion.div>
-            )}
-          </AnimatePresence>
-          <SourceNote className="opt">Sizes are for a non-spinning Schwarzschild hole; a spinning (Kerr) hole's shadow is smaller and shifted. Radii in units of Rs = 2GM/c².</SourceNote>
-        </div>
-        <Reveal active={active} delay={0.3} y={40} className="h-[min(68svh,660px)] min-h-[380px]">
-          <div ref={ref} data-liquid="strong" className="relative h-full overflow-hidden rounded-2xl border hairline bg-black">
+      <div className="grid items-center gap-7 lg:grid-cols-[1.36fr_minmax(310px,0.64fr)] lg:gap-10">
+        <Reveal active={active} delay={0.25} y={32} className="order-last h-[min(68svh,660px)] min-h-[380px] lg:order-first">
+          <div ref={ref} data-liquid="strong" className="relative h-full overflow-hidden rounded-lg border hairline bg-[#020307]">
             <SceneBox index={index} className="absolute inset-0" camera={{ fov: 45, position: [0, 0, 34] }} fallback={<BH2D caption="Anatomy · 2D schematic" />}>
               <OrbitRigInline state={orbit} />
               <BHGroup rs={1} jet={part === "jets"} diskBoost={part === "disk" ? 1.5 : 1} showPaths={part === "photon"} labels />
             </SceneBox>
-            <div className="absolute left-3 top-3"><Tag kind="model">Schwarzschild geometry · schematic</Tag></div>
+            <div className="absolute left-4 top-4"><Tag kind="model">Schwarzschild geometry · schematic</Tag></div>
           </div>
         </Reveal>
+        <div className="space-y-4">
+          <Head index={index} active={active} title="Anatomy of a Black Hole" size="md" />
+          <P active={active} delay={0.45}>
+            Select a component to isolate it on the model. <strong>Not every black hole looks like this</strong> — a quiet, isolated hole shows neither glowing disk nor jets.
+          </P>
+          <div className="divide-y divide-white/10 border-y hairline">
+            {PART_LIST.map((p, i) => {
+              const selected = part === p.k;
+              return (
+                <div key={p.k}>
+                  <button
+                    onClick={() => setPart(p.k)}
+                    aria-expanded={selected}
+                    className={cn(
+                      "flex w-full items-center justify-between py-2.5 text-left transition-colors",
+                      selected ? "text-amber" : "text-ink/68 hover:text-ink"
+                    )}
+                  >
+                    <span className="flex items-center gap-3">
+                      <span className="font-mono text-[10px] tabular-nums text-ink/38">0{i + 1}</span>
+                      <span className="font-mono text-[11px] uppercase tracking-[0.14em]">{p.label}</span>
+                    </span>
+                    <span className="font-mono text-[11px] text-ink/40">{selected ? "—" : "+"}</span>
+                  </button>
+                  <AnimatePresence initial={false}>
+                    {selected && (
+                      <motion.p
+                        initial={{ opacity: 0, height: 0 }}
+                        animate={{ opacity: 1, height: "auto" }}
+                        exit={{ opacity: 0, height: 0 }}
+                        transition={{ duration: 0.25 }}
+                        className="overflow-hidden pb-3 pl-7 text-[12.5px] leading-relaxed text-ink/72"
+                      >
+                        {p.desc}
+                      </motion.p>
+                    )}
+                  </AnimatePresence>
+                </div>
+              );
+            })}
+          </div>
+          <SourceNote className="opt">Sizes are for a non-spinning Schwarzschild hole; a spinning (Kerr) hole's shadow is smaller and shifted. Radii in units of Rs = 2GM/c².</SourceNote>
+        </div>
       </div>
     </Page>
   );
@@ -557,40 +592,42 @@ export function S15({ index }: SectionProps) {
   const st = useSectionState(index);
   return (
     <Page>
-      <div className="grid items-center gap-7 lg:grid-cols-[minmax(320px,0.8fr)_1.2fr] lg:gap-10">
-        <div className="space-y-4">
-          <Head index={index} active={active} title="The Different Types of Black Holes" size="md" />
-          <P active={active} delay={0.45}>
-            Black holes are classified by mass — and by mass alone. <strong>Three families</strong> span more than nine orders of magnitude, from collapsing stars to the giants in galactic centres.
-          </P>
-          <div className="grid gap-2.5">
-            {TYPES.map((t, i) => (
-              <Reveal key={t.k} active={active} delay={0.5 + i * 0.12}>
-                <div className="glass p-3.5">
-                  <div className="flex items-baseline justify-between gap-3">
-                    <span className="display text-[19px] text-ink">{t.k}</span>
-                    <span className="font-mono text-[11px]" style={{ color: t.c }}>{t.range}</span>
-                  </div>
-                  <p className="mt-1 text-[11.5px] leading-snug text-ink/55">{t.how}</p>
-                  <ul className="mt-2 space-y-1">
-                    {t.ex.map((e) => (
-                      <li key={e} className="flex gap-2 text-[12px] leading-snug text-ink/75"><span style={{ color: t.c }}>›</span>{e}</li>
-                    ))}
-                  </ul>
-                </div>
-              </Reveal>
-            ))}
+      <div className="space-y-6">
+        <div className="flex flex-wrap items-end justify-between gap-6">
+          <div className="max-w-[680px]">
+            <Head index={index} active={active} title="The Different Types of Black Holes" size="md" />
+            <P active={active} delay={0.4} className="mt-2">
+              Classified by mass alone — <strong>three families</strong> spanning more than nine orders of magnitude, from collapsed stars to galactic-centre giants.
+            </P>
           </div>
-        </div>
-        <Reveal active={active} delay={0.3} y={40} className="flex flex-col gap-3">
-          <Panel className="min-h-[300px] p-4">
-            <div className="mono-label mb-1 !text-[9.5px]">Mass scale · logarithmic (M☉)</div>
-            <div className="h-[min(42svh,340px)]"><MassChart active={st !== "far"} /></div>
-          </Panel>
-          <SourceNote>
-            Measured masses: <Cite id="cygx1" />, <Cite id="ligo2016" />, <Cite id="ligo2020" />, <Cite id="gravity2022" />, <Cite id="eht2019" />. Bars show quoted ranges; HLX-1 <Cite id="webb2012" /> is an order-of-magnitude candidate.
+          <SourceNote className="max-w-[360px]">
+            Measured masses: <Cite id="cygx1" />, <Cite id="ligo2016" />, <Cite id="ligo2020" />, <Cite id="gravity2022" />, <Cite id="eht2019" />. HLX-1 <Cite id="webb2012" /> is an order-of-magnitude candidate.
           </SourceNote>
+        </div>
+
+        <Reveal active={active} delay={0.28} y={24} className="border-y hairline py-4">
+          <div className="mono-label mb-2 !text-[9.5px]">Mass scale · logarithmic (M☉)</div>
+          <div className="h-[min(34svh,290px)] min-h-[210px]"><MassChart active={st !== "far"} /></div>
         </Reveal>
+
+        <div className="grid gap-6 md:grid-cols-3 md:gap-8">
+          {TYPES.map((t, i) => (
+            <Reveal key={t.k} active={active} delay={0.45 + i * 0.1}>
+              <div className="border-t-2 pt-3.5" style={{ borderColor: t.c }}>
+                <div className="flex items-baseline justify-between gap-3">
+                  <span className="display text-[20px] text-ink">{t.k}</span>
+                  <span className="font-mono text-[10.5px]" style={{ color: t.c }}>{t.range}</span>
+                </div>
+                <p className="mt-1.5 text-[12px] leading-relaxed text-ink/55">{t.how}</p>
+                <ul className="mt-2.5 space-y-1">
+                  {t.ex.map((e) => (
+                    <li key={e} className="flex gap-2 text-[12px] leading-snug text-ink/78"><span style={{ color: t.c }}>—</span>{e}</li>
+                  ))}
+                </ul>
+              </div>
+            </Reveal>
+          ))}
+        </div>
       </div>
     </Page>
   );

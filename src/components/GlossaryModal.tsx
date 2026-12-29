@@ -25,7 +25,7 @@ export default function GlossaryModal() {
           transition={{ duration: 0.22 }}
           onClick={close}
           data-scroll-lock
-          className="fixed inset-0 z-[70] flex items-center justify-center bg-void/75 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-[70] flex items-center justify-center bg-[#020307]/88 p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="glossary-title"

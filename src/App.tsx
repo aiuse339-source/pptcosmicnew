@@ -75,18 +75,21 @@ function AbyssCurtain() {
   return (
     <AnimatePresence>
       {on && (
-        <motion.div key="curtain" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: reduced ? 0.35 : 1.1, ease: "easeInOut" }} className="pointer-events-none fixed inset-0 z-[45] grid place-items-center bg-black">
+        <motion.div key="curtain" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: reduced ? 0.35 : 1.0, ease: "easeInOut" }} className="pointer-events-none fixed inset-0 z-[45] grid place-items-center bg-[#020307]">
           <div className="px-6 text-center">
+            <motion.div className="font-mono text-[10px] uppercase tracking-[0.28em] text-[#e8b06d]/80" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: reduced ? 0.05 : 0.2, duration: reduced ? 0.3 : 0.8 }}>
+              Act III
+            </motion.div>
             <motion.div
-              className="display text-[clamp(26px,7vw,104px)] text-ink"
-              initial={reduced ? { opacity: 0 } : { opacity: 0, letterSpacing: "0.5em", filter: "blur(20px)" }}
-              animate={reduced ? { opacity: 1 } : { opacity: 1, letterSpacing: "0.22em", filter: "blur(0px)" }}
-              transition={{ duration: reduced ? 0.4 : 1.7, delay: reduced ? 0 : 0.35, ease: [0.2, 0.8, 0.2, 1] }}
+              className="display mt-4 text-[clamp(28px,6.8vw,96px)] text-ink"
+              initial={reduced ? { opacity: 0 } : { opacity: 0, letterSpacing: "0.38em" }}
+              animate={reduced ? { opacity: 1 } : { opacity: 1, letterSpacing: "0.18em" }}
+              transition={{ duration: reduced ? 0.4 : 1.4, delay: reduced ? 0 : 0.3, ease: [0.2, 0.8, 0.2, 1] }}
             >
               WELCOME TO THE ABYSS
             </motion.div>
-            <motion.div className="mono-label mt-5 !text-[10.5px]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: reduced ? 0.1 : 1.5, duration: reduced ? 0.3 : 1 }}>
-              Act III · Black holes · where gravity becomes unstoppable
+            <motion.div className="mt-5 font-mono text-[10px] uppercase tracking-[0.22em] text-ink/50" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: reduced ? 0.1 : 1.2, duration: reduced ? 0.3 : 0.9 }}>
+              Black holes · where gravity becomes unstoppable
             </motion.div>
           </div>
         </motion.div>
@@ -119,12 +122,17 @@ export default function App() {
     setAudioSection(index, SECTIONS[index].chapter);
   }, [index]);
 
+  const act = SECTIONS[index].chapter;
+
   return (
-    <div className="fixed inset-0 overflow-hidden bg-void">
-      {/* atmospheric backdrop */}
+    <div data-act={act} className="fixed inset-0 overflow-hidden bg-void">
+      {/* act-responsive atmospheric backdrop */}
       <div
-        className="pointer-events-none absolute inset-0"
-        style={{ background: "radial-gradient(ellipse 80% 60% at 50% 110%, rgba(37,75,130,0.28), transparent 60%), radial-gradient(ellipse 60% 50% at 85% -10%, rgba(112,80,184,0.18), transparent 60%), #03040a" }}
+        className="pointer-events-none absolute inset-0 transition-all duration-1000"
+        style={{
+          background:
+            "radial-gradient(ellipse 85% 58% at 50% 108%, var(--act-glow), transparent 62%), radial-gradient(ellipse 64% 52% at 88% -8%, var(--act-glow-2), transparent 60%), #020307",
+        }}
       />
       <div className="absolute inset-0 z-0">
         {tier === "2d" ? (
@@ -141,7 +149,7 @@ export default function App() {
           <C key={SECTIONS[i].id} index={i} />
         ))}
       </Scroller>
-      <div className="pointer-events-none fixed inset-0 z-[9]" style={{ background: "radial-gradient(ellipse at center, transparent 55%, rgba(3,4,10,0.55) 100%)" }} />
+      <div className="cinema-vignette pointer-events-none fixed inset-0 z-[9]" />
       <div style={{ opacity: entered ? 1 : 0, transition: "opacity 1.2s ease 0.6s" }}>
         <HUD />
       </div>

@@ -14,7 +14,7 @@ import { settings } from "@/state/store";
 export function Eyebrow({ children, className }: { children: ReactNode; className?: string }) {
   return (
     <div className={cn("mono-label flex items-center gap-3", className)}>
-      <span className="h-px w-8 bg-cyan/60" />
+      <span className="h-px w-6 bg-[var(--act-accent)] opacity-70" />
       <span>{children}</span>
     </div>
   );
@@ -212,13 +212,13 @@ export function MagButton({
           onClick?.();
         }}
         className={cn(
-          "inline-flex items-center justify-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em] transition-colors duration-300 disabled:opacity-30",
-          variant === "solid" && "rounded-full bg-ink px-5 py-2.5 text-void hover:bg-cyan",
+          "inline-flex items-center justify-center gap-2 font-mono text-[10.5px] uppercase tracking-[0.16em] transition-colors duration-200 disabled:opacity-30",
+          variant === "solid" && "rounded-sm bg-ink px-5 py-2.5 text-void hover:bg-[var(--act-accent)]",
           variant === "ghost" &&
-            "rounded-full border border-cyan/25 bg-white/[0.03] px-4 py-2 text-ink/80 hover:border-cyan/60 hover:text-cyan",
+            "rounded-sm border border-white/16 bg-obsidian/70 px-4 py-2 text-ink/80 hover:border-white/40 hover:text-ink",
           variant === "icon" &&
-            "h-9 w-9 rounded-full border border-cyan/20 bg-void/50 text-ink/75 hover:border-cyan/60 hover:text-cyan",
-          pressed && "!border-cyan/70 !text-cyan",
+            "h-9 w-9 rounded-full border border-white/14 bg-void/65 text-ink/75 hover:border-white/40 hover:text-ink",
+          pressed && "!border-[var(--act-accent)] !text-[var(--act-accent)]",
           className
         )}
       >
@@ -228,20 +228,16 @@ export function MagButton({
   );
 }
 
-/** Rotating conic "border beam" CTA (21st.dev Border Beam / ReactBits StarBorder). */
+/** Restrained documentary primary CTA with subtle sweeping rim highlight. */
 export function BeamButton({ children, onClick, className }: { children: ReactNode; onClick?: () => void; className?: string }) {
   return (
-    <Magnetic>
+    <Magnetic strength={0.18}>
       <button
         type="button"
         onClick={onClick}
-        className={cn("group relative overflow-hidden rounded-full p-[1.5px]", className)}
+        className={cn("group relative overflow-hidden rounded-sm border border-white/30 bg-void/80 px-8 py-3.5 font-mono text-[11px] uppercase tracking-[0.22em] text-ink transition-all duration-300 hover:border-ink hover:bg-ink hover:text-void", className)}
       >
-        <span
-          className="absolute inset-[-160%] animate-[beam_3.6s_linear_infinite]"
-          style={{ background: "conic-gradient(from 0deg, transparent 0 70%, #83e8ff 88%, #b79bff 96%, transparent)" }}
-        />
-        <span className="relative flex items-center gap-3 rounded-full bg-void px-7 py-3.5 font-mono text-[11.5px] uppercase tracking-[0.2em] text-ink transition-colors group-hover:bg-navy">
+        <span className="relative flex items-center gap-3">
           {children}
         </span>
       </button>
@@ -249,7 +245,7 @@ export function BeamButton({ children, onClick, className }: { children: ReactNo
   );
 }
 
-/** Glass panel with pointer-tracking spotlight (ReactBits SpotlightCard / Magic Card). */
+/** Minimal obsidian frame with delicate pointer illumination. */
 export function Panel({ children, className, strong }: { children: ReactNode; className?: string; strong?: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
   return (
@@ -267,7 +263,7 @@ export function Panel({ children, className, strong }: { children: ReactNode; cl
     >
       <div
         className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-100"
-        style={{ background: "radial-gradient(300px circle at var(--mx,50%) var(--my,50%), rgba(131,232,255,0.10), transparent 65%)" }}
+        style={{ background: "radial-gradient(280px circle at var(--mx,50%) var(--my,50%), rgba(242,244,248,0.045), transparent 68%)" }}
       />
       <div className="relative h-full">{children}</div>
     </div>
@@ -275,23 +271,29 @@ export function Panel({ children, className, strong }: { children: ReactNode; cl
 }
 
 const TAGS = {
-  observed: "border-cyan/40 text-cyan bg-cyan/[0.07]",
-  inferred: "border-[#8AA2FF]/45 text-[#aebcff] bg-[#8AA2FF]/[0.07]",
-  model: "border-nebula/60 text-[#c3a9ff] bg-nebula/[0.12]",
-  debated: "border-amber/50 text-amber bg-amber/[0.07]",
-  illustrative: "border-white/20 text-ink/65 bg-white/[0.04]",
+  observed: "border-cyan text-cyan",
+  inferred: "border-[#9db0e8] text-[#b4c3ee]",
+  model: "border-[#a89be0] text-[#c1b6ea]",
+  debated: "border-amber text-amber",
+  illustrative: "border-white/35 text-ink/60",
 } as const;
+const TAG_DISPLAY: Record<keyof typeof TAGS, string> = {
+  observed: "Observation",
+  inferred: "Inferred",
+  model: "Model",
+  debated: "Uncertainty",
+  illustrative: "Illustration",
+};
 export type TagKind = keyof typeof TAGS;
 export function Tag({ kind, children }: { kind: TagKind; children?: ReactNode }) {
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-[3px] font-mono text-[9.5px] uppercase tracking-[0.14em]",
+        "inline-flex items-center border-l-2 pl-2 font-mono text-[9.5px] uppercase tracking-[0.16em] leading-none",
         TAGS[kind]
       )}
     >
-      <span className="h-1 w-1 rounded-full bg-current" />
-      {children ?? kind}
+      {children ?? TAG_DISPLAY[kind]}
     </span>
   );
 }
@@ -355,8 +357,8 @@ export function Toggle({ on, onChange, label, hint }: { on: boolean; onChange: (
         <span className="block font-mono text-[11px] uppercase tracking-[0.14em] text-ink/80">{label}</span>
         {hint && <span className="block text-[11px] text-ink/45">{hint}</span>}
       </span>
-      <span className={cn("relative h-[20px] w-[38px] shrink-0 rounded-full border transition-colors", on ? "border-cyan/70 bg-cyan/25" : "border-white/20 bg-white/5")}>
-        <span className={cn("absolute top-[2px] h-[14px] w-[14px] rounded-full transition-all", on ? "left-[20px] bg-cyan shadow-[0_0_10px_#83e8ff]" : "left-[2px] bg-ink/60")} />
+      <span className={cn("relative h-[18px] w-[34px] shrink-0 rounded-full border transition-colors", on ? "border-ink/70 bg-ink/20" : "border-white/20 bg-transparent")}>
+        <span className={cn("absolute top-[2px] h-[12px] w-[12px] rounded-full transition-all", on ? "left-[18px] bg-ink" : "left-[2px] bg-ink/45")} />
       </span>
     </button>
   );
@@ -374,7 +376,7 @@ export function Segmented<T extends string>({
   className?: string;
 }) {
   return (
-    <div className={cn("inline-flex rounded-full border border-cyan/20 bg-void/50 p-[3px]", className)} role="tablist">
+    <div className={cn("inline-flex border-b border-white/15 gap-5", className)} role="tablist">
       {options.map((o) => (
         <button
           key={o.value}
@@ -385,8 +387,8 @@ export function Segmented<T extends string>({
             onChange(o.value);
           }}
           className={cn(
-            "rounded-full px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.12em] transition-all duration-300",
-            value === o.value ? "bg-cyan text-void shadow-[0_0_18px_rgba(131,232,255,0.45)]" : "text-ink/60 hover:text-ink"
+            "-mb-px border-b pb-2 font-mono text-[10px] uppercase tracking-[0.16em] transition-colors duration-200",
+            value === o.value ? "border-[var(--act-accent)] text-ink" : "border-transparent text-ink/45 hover:text-ink/80"
           )}
         >
           {o.label}

@@ -53,7 +53,7 @@ export default function QuizModal() {
           transition={{ duration: 0.25 }}
           onClick={close}
           data-scroll-lock
-          className="fixed inset-0 z-[70] flex items-center justify-center bg-void/80 p-4 backdrop-blur-md"
+          className="fixed inset-0 z-[70] flex items-center justify-center bg-[#020307]/90 p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="quiz-title"

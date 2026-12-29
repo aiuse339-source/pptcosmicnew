@@ -84,12 +84,12 @@ export function P({ active, delay = 0, children, className }: { active: boolean;
 }
 
 export function Callout({ children, tone = "cyan", title }: { children: ReactNode; tone?: "cyan" | "amber" | "violet"; title?: string }) {
-  const c = tone === "amber" ? "border-amber/40 bg-amber/[0.05]" : tone === "violet" ? "border-nebula/50 bg-nebula/[0.08]" : "border-cyan/30 bg-cyan/[0.04]";
-  const t = tone === "amber" ? "text-amber" : tone === "violet" ? "text-[#c9b4ff]" : "text-cyan";
+  const border = tone === "amber" ? "border-amber/60" : tone === "violet" ? "border-nebula/70" : "border-[var(--act-accent)]/60";
+  const label = tone === "amber" ? "text-amber" : tone === "violet" ? "text-[#c1b6ea]" : "text-[var(--act-accent)]";
   return (
-    <div className={cn("opt rounded-xl border px-4 py-3", c)}>
-      {title && <div className={cn("mono-label mb-1 !text-[9.5px]", t)} style={{ color: "inherit" }}><span className={t}>{title}</span></div>}
-      <div className="text-[13px] leading-relaxed text-ink/80">{children}</div>
+    <div className={cn("opt border-l-2 pl-4 py-1", border)}>
+      {title && <div className={cn("mono-label mb-1 !text-[9.5px]", label)} style={{ color: "inherit" }}><span className={label}>{title}</span></div>}
+      <div className="text-[12.5px] leading-relaxed text-ink/72">{children}</div>
     </div>
   );
 }
@@ -99,7 +99,7 @@ export function Bullets({ items, active, delay = 0 }: { items: { h: string; t: R
     <ul className="space-y-3.5">
       {items.map((it, i) => (
         <Reveal key={it.h} active={active} delay={delay + i * 0.12} className={cn("flex gap-3.5", items.length >= 3 && i === items.length - 1 && "opt3")}>
-          <span className="mt-[9px] h-px w-5 shrink-0 bg-cyan/70" />
+          <span className="mt-[10px] h-px w-4 shrink-0 bg-[var(--act-accent)] opacity-60" />
           <div className="body-copy">
             <strong>{it.h}</strong> {it.t}
           </div>

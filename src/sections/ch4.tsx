@@ -31,50 +31,58 @@ export function S17({ index }: SectionProps) {
   const [row, setRow] = useState<number | null>(null);
   return (
     <Page>
-      <div className="space-y-5">
-        <div className="grid items-end gap-6 lg:grid-cols-[1fr_auto]">
-          <div>
-            <Head index={index} active={active} title="Cosmic Voids vs Black Holes" />
-            <P active={active} delay={0.45} className="max-w-[70ch]">
-              Both are “dark”, and both are famous from movies — but they are <strong>not opposite versions of the same object</strong>. One is a region of ordinary space with very little in it; the other is a region of spacetime you cannot leave.
+      <div className="space-y-6">
+        <div className="flex flex-wrap items-end justify-between gap-6">
+          <div className="max-w-[700px]">
+            <Head index={index} active={active} title="Cosmic Voids vs Black Holes" size="md" />
+            <P active={active} delay={0.4} className="mt-2">
+              Both are “dark”, and both are famous from cinema — yet they are <strong>not opposite versions of the same object</strong>. One is ordinary space with very little in it; the other is spacetime you cannot leave.
             </P>
           </div>
-          <Reveal active={active} delay={0.6} className="flex gap-2">
-            <div className="glass px-4 py-2.5 text-center"><div className="mono-label !text-[9px] !text-cyan">Cosmic void</div><div className="font-mono text-[10.5px] text-ink/60">under-dense region</div></div>
-            <div className="glass px-4 py-2.5 text-center"><div className="mono-label !text-[9px] !text-amber">Black hole</div><div className="font-mono text-[10.5px] text-ink/60">event-horizon region</div></div>
+          <Reveal active={active} delay={0.5} className="flex gap-6 font-mono text-[10px] uppercase tracking-[0.16em]">
+            <div className="border-l border-cyan/60 pl-3"><div className="text-cyan">Cosmic void</div><div className="mt-0.5 text-ink/45">under-dense region</div></div>
+            <div className="border-l border-amber/60 pl-3"><div className="text-amber">Black hole</div><div className="mt-0.5 text-ink/45">event-horizon region</div></div>
           </Reveal>
         </div>
 
-        <Reveal active={active} delay={0.5} y={30}>
-          <div className="glass overflow-hidden !rounded-2xl" data-scroll-lock>
-            <div className="grid grid-cols-[minmax(120px,1fr)_minmax(0,1.6fr)_minmax(0,1.6fr)] gap-px bg-white/[0.06] font-mono text-[10px] uppercase tracking-[0.12em]">
-              <div className="bg-navy/70 px-4 py-3 text-ink/40">Property</div>
-              <div className="bg-cyan/[0.07] px-4 py-3 text-cyan">Cosmic void</div>
-              <div className="bg-amber/[0.07] px-4 py-3 text-amber">Black hole</div>
+        <Reveal active={active} delay={0.45} y={24}>
+          <div className="overflow-hidden border-y hairline" data-scroll-lock>
+            <div className="grid grid-cols-[minmax(120px,0.9fr)_minmax(0,1.55fr)_minmax(0,1.55fr)] border-b hairline font-mono text-[9.5px] uppercase tracking-[0.18em]">
+              <div className="px-3 py-3 text-ink/42">Property</div>
+              <div className="px-3 py-3 text-cyan">Cosmic void</div>
+              <div className="px-3 py-3 text-amber">Black hole</div>
             </div>
-            <div className="divide-y divide-white/[0.06]">
+            <div className="divide-y divide-white/[0.08]">
               {ROWS.map((r, i) => (
-                <button key={r.k} onMouseEnter={() => setRow(i)} onFocus={() => setRow(i)} className={cn("grid w-full grid-cols-[minmax(120px,1fr)_minmax(0,1.6fr)_minmax(0,1.6fr)] gap-px text-left transition-colors", row === i ? "bg-white/[0.05]" : "bg-transparent hover:bg-white/[0.03]")}>
-                  <div className="px-4 py-3 font-mono text-[10.5px] uppercase tracking-[0.08em] text-ink/55">{r.k}</div>
-                  <div className="px-4 py-3 text-[13px] leading-snug text-ink/85">{r.void}</div>
-                  <div className="px-4 py-3 text-[13px] leading-snug text-ink/85">{r.abyss}</div>
-                  {r.note && <div className="col-span-3 px-4 pb-3 font-mono text-[9.5px] text-cyan/70">{r.note}</div>}
+                <button
+                  key={r.k}
+                  onMouseEnter={() => setRow(i)}
+                  onFocus={() => setRow(i)}
+                  className={cn(
+                    "grid w-full grid-cols-[minmax(120px,0.9fr)_minmax(0,1.55fr)_minmax(0,1.55fr)] text-left transition-colors",
+                    row === i ? "bg-white/[0.045]" : "bg-transparent hover:bg-white/[0.025]"
+                  )}
+                >
+                  <div className="px-3 py-2.5 font-mono text-[10px] uppercase tracking-[0.1em] text-ink/52">{r.k}</div>
+                  <div className="px-3 py-2.5 text-[12.5px] leading-snug text-ink/84">{r.void}</div>
+                  <div className="px-3 py-2.5 text-[12.5px] leading-snug text-ink/84">{r.abyss}</div>
+                  {r.note && <div className="col-span-3 px-3 pb-2.5 font-mono text-[9.5px] text-ink/48">{r.note}</div>}
                 </button>
               ))}
             </div>
           </div>
         </Reveal>
 
-        <div className="opt grid gap-4 md:grid-cols-3">
+        <div className="opt grid gap-6 md:grid-cols-3">
           {[
-            { t: "A void is a region of the cosmic web", b: "Under-dense in matter. No horizon, no boundary, nothing to fall into. Space itself is ordinary.", c: "#83E8FF" },
-            { t: "A black hole is bounded by an event horizon", b: "A causal boundary: signals from inside cannot reach the outside. It is not a surface you could stand on.", c: "#FFB27A" },
-            { t: "Neither is a 'hole in spacetime'", b: "Spacetime is smooth and continuous in both. One has little in it; the other has too much in too little space.", c: "#B79BFF" },
+            { t: "A region of the cosmic web", b: "Under-dense in matter. No horizon, no boundary, nothing to fall into. Space itself is ordinary.", c: "#7fd4e6" },
+            { t: "Bounded by an event horizon", b: "A causal boundary: signals from inside cannot reach the outside. Not a surface you could stand on.", c: "#e8b06d" },
+            { t: "Neither is a 'hole in spacetime'", b: "Spacetime is smooth and continuous in both. One has little in it; the other has too much in too little space.", c: "#b6b4e8" },
           ].map((c, i) => (
-            <Reveal key={c.t} active={active} delay={0.8 + i * 0.1}>
-              <div className="glass h-full p-4">
+            <Reveal key={c.t} active={active} delay={0.75 + i * 0.08}>
+              <div className="border-t pt-3" style={{ borderColor: `${c.c}66` }}>
                 <div className="mono-label !text-[9.5px]" style={{ color: c.c }}>{c.t}</div>
-                <p className="mt-2 text-[12.5px] leading-relaxed text-ink/70">{c.b}</p>
+                <p className="mt-1.5 text-[12px] leading-relaxed text-ink/65">{c.b}</p>
               </div>
             </Reveal>
           ))}
@@ -276,12 +284,12 @@ export function S19({ index }: SectionProps) {
       <div className="pointer-events-none absolute inset-x-0 top-[46%] flex -translate-y-1/2 flex-col items-center px-6 text-center">
         <AnimatePresence>
           {phase >= 1 && (
-            <motion.p key="q1" initial={{ opacity: 0, y: 18, filter: "blur(10px)" }} animate={{ opacity: phase === 2 ? 0.72 : 1, y: 0, filter: "blur(0px)" }} transition={{ duration: 2.2, ease: [0.2, 0.8, 0.2, 1] }} className="display max-w-[920px] text-[clamp(16px,2.1vw,30px)] !font-normal !leading-[1.32] text-ink">
+            <motion.p key="q1" initial={{ opacity: 0, y: 16 }} animate={{ opacity: phase === 2 ? 0.68 : 1, y: 0 }} transition={{ duration: 1.8, ease: [0.2, 0.8, 0.2, 1] }} className="display max-w-[920px] text-[clamp(16px,2.1vw,30px)] !font-normal !leading-[1.32] text-ink">
               We have explored the darkest extremes of the universe.
             </motion.p>
           )}
           {phase === 2 && (
-            <motion.p key="q2" initial={{ opacity: 0, scale: 0.95, filter: "blur(14px)" }} animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }} transition={{ duration: 2.8, ease: [0.2, 0.8, 0.2, 1] }} className="display text-gradient mt-5 max-w-[980px] text-[clamp(22px,3.6vw,54px)] !leading-[1.12]">
+            <motion.p key="q2" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 2.0, ease: [0.2, 0.8, 0.2, 1] }} className="display text-gradient mt-5 max-w-[980px] text-[clamp(22px,3.6vw,54px)] !leading-[1.12]">
               Yet the greatest mystery may not be what exists in the darkness, but how much of the universe we have yet to understand.
             </motion.p>
           )}
@@ -354,14 +362,14 @@ export function S20({ index }: SectionProps) {
               <Icon name="quiz" size={14} /> Take Knowledge Check
             </MagButton>
             <MagButton onClick={() => rt.goTo(0)}>Return to the beginning ↑</MagButton>
-            <span className="w-full font-mono text-[9.5px] leading-relaxed text-ink/35">Holes in Space v2.0 · React · Three.js · Motion · Anime.js · Apache ECharts</span>
+            <span className="w-full font-mono text-[9.5px] leading-relaxed text-ink/35">Holes in Space 3.0 · React · Three.js · Motion · Anime.js · Apache ECharts</span>
           </Reveal>
         </div>
         <Reveal active={active} delay={0.35} y={40}>
           <div data-scroll-lock className="scroll-thin max-h-[min(74svh,700px)] space-y-6 overflow-y-auto pr-3">
             {REFERENCES.map((g) => (
               <div key={g.name}>
-                <div className="sticky top-0 z-10 -mx-1 bg-void/80 px-1 pb-2 pt-1 backdrop-blur">
+                <div className="sticky top-0 z-10 -mx-1 bg-void/95 px-1 pb-2 pt-1">
                   <div className="display text-[18px] text-ink">{g.name}</div>
                   <div className="text-[11.5px] text-ink/40">{g.blurb}</div>
                 </div>

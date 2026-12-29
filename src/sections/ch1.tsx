@@ -65,7 +65,12 @@ export function S05({ index }: SectionProps) {
   const active = useActive(index);
   return (
     <Page>
-      <div className="grid items-center gap-8 lg:grid-cols-[minmax(300px,0.62fr)_1.38fr] lg:gap-10">
+      <div className="grid items-center gap-8 lg:grid-cols-[1.42fr_minmax(300px,0.58fr)] lg:gap-10">
+        <Reveal active={active} delay={0.3} y={32} className="order-last h-[min(70svh,660px)] min-h-[360px] lg:order-first">
+          <Suspense fallback={null}>
+            <WebExhibit index={index} mode="explore" />
+          </Suspense>
+        </Reveal>
         <div className="space-y-5">
           <Head index={index} active={active} title="The Cosmic Web" />
           <P active={active} delay={0.45}>
@@ -89,11 +94,6 @@ export function S05({ index }: SectionProps) {
             Flip to <b>2D slice</b> for a thin slab — like the 1986 CfA “slice of the universe”, where voids first appeared as empty bubbles between galaxy walls. <Cite id="delapparent1986" /><Cite id="springel2005" />
           </Callout>
         </div>
-        <Reveal active={active} delay={0.3} y={40} className="h-[min(70svh,660px)] min-h-[360px]">
-          <Suspense fallback={null}>
-            <WebExhibit index={index} mode="explore" />
-          </Suspense>
-        </Reveal>
       </div>
     </Page>
   );

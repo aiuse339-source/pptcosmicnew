@@ -106,11 +106,26 @@ function buildWorld(scale: number) {
     SP[i * 3 + 1] = q * Math.sin(t) * R;
     SP[i * 3 + 2] = u * R;
     const k = r();
-    const b = 0.5 + r() * 0.5;
-    SC[i * 3] = (k < 0.2 ? 1 : 0.75) * b;
-    SC[i * 3 + 1] = (k < 0.2 ? 0.8 : 0.85) * b;
-    SC[i * 3 + 2] = (k > 0.65 ? 1 : 0.9) * b;
-    SS[i] = 0.8 + Math.pow(r(), 3) * 2.2;
+    const b = 0.42 + Math.pow(r(), 1.3) * 0.58;
+    // Spectral distribution: O/B blue-white, A pure white, G pale gold, K/M warm amber
+    if (k < 0.14) {
+      SC[i * 3] = 0.68 * b;
+      SC[i * 3 + 1] = 0.82 * b;
+      SC[i * 3 + 2] = 1.0 * b;
+    } else if (k < 0.52) {
+      SC[i * 3] = 0.94 * b;
+      SC[i * 3 + 1] = 0.95 * b;
+      SC[i * 3 + 2] = 0.98 * b;
+    } else if (k < 0.8) {
+      SC[i * 3] = 1.0 * b;
+      SC[i * 3 + 1] = 0.9 * b;
+      SC[i * 3 + 2] = 0.72 * b;
+    } else {
+      SC[i * 3] = 1.0 * b;
+      SC[i * 3 + 1] = 0.72 * b;
+      SC[i * 3 + 2] = 0.48 * b;
+    }
+    SS[i] = 0.75 + Math.pow(r(), 3) * 2.25;
   }
 
   // foreground dust along the flight path
@@ -292,7 +307,7 @@ function Scene() {
 
   const nebulae = useMemo(() => {
     const r = mulberry32(21);
-    const cols = ["#4a3a9a", "#254b82", "#7050b8", "#1f5f8f"];
+    const cols = ["#242654", "#172d4d", "#3d2f63", "#18334e"];
     return Array.from({ length: 9 }, (_, i) => {
       const t = (i + 0.5) / 9;
       const v = curve.getPoint(t);

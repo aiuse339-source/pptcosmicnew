@@ -17,16 +17,15 @@ import { mulberry32 } from "@/lib/rng";
 import { settings } from "@/state/store";
 import { startAudio } from "@/audio/ambient";
 
-const CAPTIONS = [
-  "In the beginning, silence.",
-  "Stars gather across the dark.",
-  "A single galaxy turns in isolation.",
-  "Pulling back across millions of light-years…",
-  "Filaments of matter weave the cosmic web.",
-  "Between them yawn the great cosmic voids.",
-  "And at the opposite extreme — an event horizon.",
-  "Holes in Space",
-];
+const SCENES = [
+  { id: "01 / 07", label: "THE VOID", line: "In the beginning, silence." },
+  { id: "02 / 07", label: "THE FIRST LIGHT", line: "Stars emerge across the deep field." },
+  { id: "03 / 07", label: "THE GALAXY", line: "A single spiral turns in isolation." },
+  { id: "04 / 07", label: "THE COSMIC WEB", line: "Filaments of matter span millions of light-years." },
+  { id: "05 / 07", label: "THE GREAT EMPTINESS", line: "Between them yawn the cosmic voids." },
+  { id: "06 / 07", label: "THE ABYSS", line: "Where gravity bends even light into a ring." },
+  { id: "07 / 07", label: "THE TITLE", line: "Holes in Space" },
+] as const;
 
 const SEQ_DURATION = 9.2; // concise, atmospheric documentary pacing
 
@@ -77,7 +76,7 @@ export default function Loader({ onEnter }: { onEnter: (sound: boolean) => void 
     if (settings.get().reducedMotion) {
       tRef.current = SEQ_DURATION;
       setShowTitle(true);
-      setCaptionIdx(CAPTIONS.length - 1);
+      setCaptionIdx(SCENES.length - 1);
       setStarted(true);
     }
   }, []);
@@ -172,9 +171,9 @@ export default function Loader({ onEnter }: { onEnter: (sound: boolean) => void 
       }
       const T = tRef.current;
 
-      // Update caption & title trigger sparingly
+      // Update 7-scene index & title trigger sparingly
       const cap =
-        T < 0.9 ? 0 : T < 2.2 ? 1 : T < 3.6 ? 2 : T < 4.9 ? 3 : T < 6.1 ? 4 : T < 7.2 ? 5 : T < 8.4 ? 6 : 7;
+        T < 1.15 ? 0 : T < 2.45 ? 1 : T < 3.9 ? 2 : T < 5.35 ? 3 : T < 6.75 ? 4 : T < 8.15 ? 5 : 6;
       if (cap !== lastCap) {
         lastCap = cap;
         setCaptionIdx(cap);
@@ -333,12 +332,15 @@ export default function Loader({ onEnter }: { onEnter: (sound: boolean) => void 
 
   return (
     <motion.div
-      className="fixed inset-0 z-[60] bg-[#020308]"
+      className="fixed inset-0 z-[60] bg-[#020307]"
       initial={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.9, ease: "easeInOut" }}
     >
       <canvas ref={cv} className="absolute inset-0 h-full w-full" aria-hidden />
+      {/* subtle cinematic letterbox framing */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-[7svh] bg-gradient-to-b from-[#020307] to-transparent" />
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[10svh] bg-gradient-to-t from-[#020307] to-transparent" />
 
       {/* Initial autoplay-safe start screen */}
       <AnimatePresence mode="wait">
@@ -351,30 +353,32 @@ export default function Loader({ onEnter }: { onEnter: (sound: boolean) => void 
             transition={{ duration: 0.8 }}
             className="absolute inset-0 flex flex-col items-center justify-center px-6 text-center"
           >
-            <div className="mono-label !text-[10px] !text-ink/45">
-              A Five-Act Scientific Documentary Experience
+            <div className="font-mono text-[10px] uppercase tracking-[0.28em] text-ink/42">
+              A Five-Act Scientific Documentary
             </div>
-            <h1 className="display mt-4 text-[clamp(34px,6.5vw,84px)] text-ink">
+            <h1 className="display mt-5 text-[clamp(36px,7vw,92px)] text-ink">
               HOLES IN SPACE
             </h1>
-            <p className="mt-4 max-w-[560px] font-mono text-[11px] uppercase tracking-[0.22em] text-cyan/80">
+            <p className="mt-4 max-w-[640px] font-mono text-[10.5px] uppercase tracking-[0.24em] text-ink/65 sm:text-[11.5px]">
               The voids, the abyss, and the mysteries of our universe.
+            </p>
+            <p className="mt-3 max-w-[520px] text-[13px] font-light tracking-[0.04em] text-ink/42">
+              The universe is not empty. It is full of mysteries.
             </p>
             <div className="mt-10 flex flex-col items-center gap-4 sm:flex-row">
               <BeamButton onClick={() => launchIntro(true)}>
-                <span className="h-1.5 w-1.5 rounded-full bg-cyan" />
                 Start Experience
               </BeamButton>
               <button
                 type="button"
                 onClick={() => launchIntro(false)}
-                className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-ink/55 transition-colors hover:text-cyan"
+                className="font-mono text-[10px] uppercase tracking-[0.2em] text-ink/48 transition-colors hover:text-ink"
               >
-                Play intro silently
+                Enter silently
               </button>
             </div>
-            <p className="mt-6 font-mono text-[9.5px] tracking-[0.14em] text-ink/35">
-              Audio starts only after interaction to respect browser autoplay policies.
+            <p className="mt-7 font-mono text-[9.5px] tracking-[0.14em] text-ink/30">
+              Ambient soundtrack starts only after interaction.
             </p>
           </motion.div>
         )}
@@ -387,6 +391,15 @@ export default function Loader({ onEnter }: { onEnter: (sound: boolean) => void 
             animate={{ opacity: 1 }}
             className="absolute inset-0 flex flex-col items-center justify-center px-6 text-center"
           >
+            {/* Scene index indicator top-left */}
+            {!showTitle && (
+              <div className="pointer-events-none absolute left-6 top-6 flex items-center gap-3 font-mono text-[10px] uppercase tracking-[0.22em] text-ink/48 sm:left-8 sm:top-7">
+                <span className="tabular-nums text-ink/78">{SCENES[captionIdx].id}</span>
+                <span className="h-px w-6 bg-white/20" />
+                <span>{SCENES[captionIdx].label}</span>
+              </div>
+            )}
+
             {/* Skip Intro control */}
             {!showTitle && (
               <button
@@ -394,27 +407,33 @@ export default function Loader({ onEnter }: { onEnter: (sound: boolean) => void 
                 onClick={() => {
                   tRef.current = SEQ_DURATION;
                   setShowTitle(true);
-                  setCaptionIdx(CAPTIONS.length - 1);
+                  setCaptionIdx(SCENES.length - 1);
                 }}
-                className="absolute right-6 top-6 rounded-full border border-white/15 bg-void/65 px-4 py-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-ink/70 transition-colors hover:border-cyan/60 hover:text-cyan sm:right-8 sm:top-7"
+                className="absolute right-6 top-6 rounded-sm border border-white/14 bg-void/72 px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-ink/68 transition-colors hover:border-white/35 hover:text-ink sm:right-8 sm:top-7"
               >
-                Skip Intro
+                Skip Opening
               </button>
             )}
 
             {/* Final Title Reveal */}
             {showTitle ? (
               <motion.div
-                initial={{ opacity: 0, y: 16 }}
+                initial={{ opacity: 0, y: 14 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 1.1, ease: [0.2, 0.8, 0.2, 1] }}
+                transition={{ duration: 1.0, ease: [0.2, 0.8, 0.2, 1] }}
                 className="flex flex-col items-center"
               >
-                <h1 className="display text-[clamp(36px,7vw,92px)] text-ink drop-shadow-[0_6px_40px_rgba(0,0,0,0.9)]">
+                <div className="mb-4 font-mono text-[10px] uppercase tracking-[0.28em] text-[#e8b06d]/80">
+                  07 / 07 · The Title
+                </div>
+                <h1 className="display text-[clamp(38px,7.5vw,98px)] text-ink">
                   HOLES IN SPACE
                 </h1>
-                <p className="mt-4 max-w-[680px] font-mono text-[11px] uppercase tracking-[0.24em] text-cyan/85 sm:text-[12px]">
+                <p className="mt-4 max-w-[680px] font-mono text-[11px] uppercase tracking-[0.24em] text-ink/72 sm:text-[12px]">
                   The voids, the abyss, and the mysteries of our universe.
+                </p>
+                <p className="mt-3 max-w-[520px] text-[13.5px] font-light tracking-[0.03em] text-ink/46">
+                  The universe is not empty. It is full of mysteries.
                 </p>
                 <div className="mt-12 flex flex-col items-center gap-4 sm:flex-row">
                   {ready ? (
@@ -425,13 +444,15 @@ export default function Loader({ onEnter }: { onEnter: (sound: boolean) => void 
                       <button
                         type="button"
                         onClick={() => finishAndEnter(!soundChosen)}
-                        className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-ink/55 transition-colors hover:text-cyan"
+                        className="font-mono text-[10px] uppercase tracking-[0.18em] text-ink/50 transition-colors hover:text-ink"
                       >
                         {soundChosen ? "Enter muted" : "Enter with audio"}
                       </button>
                     </>
                   ) : (
-                    <span className="mono-label !text-ink/50">Preparing cosmic web…</span>
+                    <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-ink/45">
+                      Preparing cosmic web…
+                    </span>
                   )}
                 </div>
               </motion.div>
@@ -439,13 +460,13 @@ export default function Loader({ onEnter }: { onEnter: (sound: boolean) => void 
               <AnimatePresence mode="wait">
                 <motion.p
                   key={captionIdx}
-                  initial={{ opacity: 0, y: 10 }}
+                  initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -8 }}
-                  transition={{ duration: 0.65 }}
-                  className="pointer-events-none absolute bottom-[14svh] max-w-[540px] px-6 font-mono text-[11.5px] uppercase tracking-[0.22em] text-ink/78"
+                  exit={{ opacity: 0, y: -6 }}
+                  transition={{ duration: 0.6 }}
+                  className="pointer-events-none absolute bottom-[13svh] max-w-[560px] px-6 font-mono text-[11px] uppercase tracking-[0.22em] text-ink/78"
                 >
-                  {CAPTIONS[captionIdx]}
+                  {SCENES[captionIdx].line}
                 </motion.p>
               </AnimatePresence>
             )}
@@ -453,8 +474,8 @@ export default function Loader({ onEnter }: { onEnter: (sound: boolean) => void 
         )}
       </AnimatePresence>
 
-      <div className="pointer-events-none absolute bottom-5 left-0 right-0 text-center font-mono text-[9.5px] tracking-[0.2em] text-ink/30">
-        BEST EXPERIENCED FULL-SCREEN · USE ← → OR ↑ ↓ TO NAVIGATE
+      <div className="pointer-events-none absolute bottom-5 left-0 right-0 text-center font-mono text-[9px] uppercase tracking-[0.22em] text-ink/28">
+        Best experienced full-screen · ← → or ↑ ↓ to navigate
       </div>
     </motion.div>
   );

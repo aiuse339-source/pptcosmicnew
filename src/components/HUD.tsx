@@ -1,5 +1,5 @@
 /** Discreet floating presentation controls — upgraded for 5-Act navigation, Presentation Mode, and full audio control. */
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { CHAPTERS, SECTIONS } from "@/data/sections";
 import { Icon, MagButton, Segmented, Slider, Toggle } from "@/components/ui";
@@ -40,6 +40,8 @@ export default function HUD() {
   const aPaused = audioStore.use((s) => s.paused);
 
   const bar = useRef<HTMLDivElement>(null);
+  const idleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [idle, setIdle] = useState(false);
   const meta = SECTIONS[index];
 
   useRaf(() => {
@@ -51,30 +53,56 @@ export default function HUD() {
     return () => document.removeEventListener("fullscreenchange", h);
   }, []);
 
+  // Auto-hide chrome during Presentation Mode after 2.8s of inactivity
+  useEffect(() => {
+    if (!present || overlay !== null) {
+      setIdle(false);
+      if (idleTimer.current) clearTimeout(idleTimer.current);
+      return;
+    }
+    const wake = () => {
+      setIdle(false);
+      if (idleTimer.current) clearTimeout(idleTimer.current);
+      idleTimer.current = setTimeout(() => setIdle(true), 2800);
+    };
+    wake();
+    window.addEventListener("pointermove", wake, { passive: true });
+    window.addEventListener("pointerdown", wake, { passive: true });
+    window.addEventListener("keydown", wake);
+    return () => {
+      if (idleTimer.current) clearTimeout(idleTimer.current);
+      window.removeEventListener("pointermove", wake);
+      window.removeEventListener("pointerdown", wake);
+      window.removeEventListener("keydown", wake);
+    };
+  }, [present, overlay]);
+
   const close = useCallback(() => {
     if (settings.get().overlay) settings.set({ overlay: null });
     else if (settings.get().presentationMode) settings.set({ presentationMode: false });
   }, []);
   useEscape(overlay !== null || present, close);
 
+  const chromeFade = present && idle && overlay === null ? "opacity-0 pointer-events-none" : "opacity-100";
+
   return (
     <div className="pointer-events-none fixed inset-0 z-30 select-none">
       {/* top-left: brand + current act */}
-      <div className="absolute left-5 top-5 sm:left-8 sm:top-7">
+      <div className={cn("absolute left-5 top-5 transition-opacity duration-500 sm:left-8 sm:top-7", chromeFade)}>
         <button
           onClick={() => rt.goTo(0)}
-          className="pointer-events-auto font-display text-[13px] font-medium uppercase tracking-[0.32em] text-ink/90 transition-colors hover:text-cyan"
+          className="pointer-events-auto font-display text-[12px] font-medium uppercase tracking-[0.34em] text-ink/88 transition-colors hover:text-[var(--act-accent)]"
         >
-          Holes<span className="text-cyan"> in </span>Space
+          Holes<span className="text-[var(--act-accent)]"> in </span>Space
         </button>
         <AnimatePresence mode="wait">
           <motion.div
             key={meta.chapter}
-            initial={{ opacity: 0, y: 6 }}
+            initial={{ opacity: 0, y: 5 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -6 }}
+            exit={{ opacity: 0, y: -5 }}
             transition={{ duration: 0.35 }}
-            className="mono-label mt-1.5 !text-[9.5px] !text-ink/55"
+            className="mt-1.5 font-mono text-[9.5px] uppercase tracking-[0.2em] text-ink/48"
           >
             Act {CHAPTERS[meta.chapter].no} · {CHAPTERS[meta.chapter].name}
           </motion.div>
@@ -82,7 +110,7 @@ export default function HUD() {
       </div>
 
       {/* top-right: controls */}
-      <div className="pointer-events-auto absolute right-4 top-4 flex items-center gap-2 sm:right-7 sm:top-6">
+      <div className={cn("pointer-events-auto absolute right-4 top-4 flex items-center gap-1.5 transition-opacity duration-500 sm:right-7 sm:top-6", chromeFade)}>
         {!present && (
           <>
             <MagButton
@@ -133,25 +161,25 @@ export default function HUD() {
           title={present ? "Exit Presentation Mode (Esc)" : "Presentation Mode (P)"}
           aria-pressed={present}
           className={cn(
-            "inline-flex h-9 items-center gap-2 rounded-full border px-3.5 font-mono text-[10px] uppercase tracking-[0.14em] transition-colors",
+            "inline-flex h-9 items-center gap-2 rounded-sm border px-3.5 font-mono text-[10px] uppercase tracking-[0.16em] transition-colors",
             present
-              ? "border-cyan/70 bg-cyan/15 text-cyan"
-              : "border-cyan/20 bg-void/55 text-ink/75 hover:border-cyan/60 hover:text-cyan"
+              ? "border-[var(--act-accent)]/60 bg-[var(--act-accent-soft)] text-[var(--act-accent)]"
+              : "border-white/12 bg-void/72 text-ink/72 hover:border-white/30 hover:text-ink"
           )}
         >
           <Icon name="present" size={14} />
-          <span className="hidden sm:inline">{present ? "Exit Presentation" : "Present"}</span>
+          <span className="hidden sm:inline">{present ? "Exit" : "Present"}</span>
         </button>
       </div>
 
-      {/* Presentation Mode subtle hint pill */}
+      {/* Presentation Mode subtle hint line */}
       <AnimatePresence>
-        {present && (
+        {present && !idle && (
           <motion.div
-            initial={{ opacity: 0, y: -8 }}
+            initial={{ opacity: 0, y: -6 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            className="pointer-events-none absolute left-1/2 top-5 hidden -translate-x-1/2 items-center gap-3 font-mono text-[9.5px] uppercase tracking-[0.16em] text-ink/50 md:flex"
+            exit={{ opacity: 0, y: -6 }}
+            className="pointer-events-none absolute left-1/2 top-6 hidden -translate-x-1/2 items-center gap-3 font-mono text-[9.5px] uppercase tracking-[0.2em] text-ink/42 md:flex"
           >
             <span>← → Navigate</span>
             <span>·</span>
@@ -205,7 +233,7 @@ export default function HUD() {
                   if (!sound) settings.set({ sound: true });
                   else toggleAudioPause();
                 }}
-                className="flex flex-1 items-center justify-center gap-2 rounded-full border border-cyan/35 bg-cyan/10 py-2 font-mono text-[10px] uppercase tracking-[0.14em] text-cyan hover:bg-cyan/20"
+                className="flex flex-1 items-center justify-center gap-2 rounded-sm border border-[var(--act-accent)]/40 bg-[var(--act-accent-soft)] py-2 font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--act-accent)] transition-colors hover:bg-white/10"
               >
                 <Icon name={!sound || aPaused ? "play" : "pause"} size={12} />
                 {!sound ? "Play" : aPaused ? "Resume" : "Pause"}
@@ -214,8 +242,8 @@ export default function HUD() {
                 type="button"
                 onClick={() => toggleAudioMute()}
                 className={cn(
-                  "flex flex-1 items-center justify-center gap-2 rounded-full border py-2 font-mono text-[10px] uppercase tracking-[0.14em] transition-colors",
-                  aMuted ? "border-amber/50 bg-amber/10 text-amber" : "border-white/15 text-ink/75 hover:border-cyan/50 hover:text-cyan"
+                  "flex flex-1 items-center justify-center gap-2 rounded-sm border py-2 font-mono text-[10px] uppercase tracking-[0.16em] transition-colors",
+                  aMuted ? "border-amber/50 bg-amber/10 text-amber" : "border-white/12 text-ink/75 hover:border-white/30 hover:text-ink"
                 )}
               >
                 <Icon name={aMuted ? "mute" : "sound"} size={12} />
@@ -298,11 +326,11 @@ export default function HUD() {
                 >
                   <span
                     className={cn(
-                      "block h-[2px] rounded-full transition-all duration-500",
-                      active ? "w-8 bg-cyan shadow-[0_0_10px_#83e8ff]" : "w-3 bg-ink/25 group-hover:w-6 group-hover:bg-ink/70"
+                      "block h-[1.5px] transition-all duration-500",
+                      active ? "w-8 bg-[var(--act-accent)]" : "w-3 bg-ink/22 group-hover:w-6 group-hover:bg-ink/65"
                     )}
                   />
-                  <span className="pointer-events-none absolute left-10 whitespace-nowrap rounded-full border border-cyan/20 bg-void/85 px-3 py-1 font-mono text-[9.5px] uppercase tracking-[0.14em] text-ink/80 opacity-0 transition-opacity group-hover:opacity-100">
+                  <span className="pointer-events-none absolute left-10 whitespace-nowrap rounded-sm border border-white/10 bg-obsidian/95 px-2.5 py-1 font-mono text-[9.5px] uppercase tracking-[0.16em] text-ink/85 opacity-0 transition-opacity group-hover:opacity-100">
                     {s.no} · {s.short}
                   </span>
                 </button>
@@ -313,18 +341,18 @@ export default function HUD() {
       )}
 
       {/* bottom: prev / progress / next */}
-      <div className="pointer-events-auto absolute bottom-4 left-1/2 flex -translate-x-1/2 items-center gap-3 sm:bottom-6">
+      <div className={cn("pointer-events-auto absolute bottom-4 left-1/2 flex -translate-x-1/2 items-center gap-2.5 transition-opacity duration-500 sm:bottom-6", chromeFade)}>
         <MagButton variant="icon" title="Previous section (← / ↑)" disabled={index === 0} onClick={rt.prev}>
           <Icon name="left" />
         </MagButton>
-        <div className="glass flex w-[min(54vw,300px)] flex-col gap-1.5 !rounded-full px-5 py-2">
-          <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.16em]">
-            <span className="text-cyan tabular-nums">{meta.no}</span>
-            <span className="truncate px-2 text-ink/75">{meta.short}</span>
-            <span className="text-ink/40 tabular-nums">{SECTIONS.length}</span>
+        <div className="glass flex w-[min(56vw,310px)] flex-col gap-1.5 !rounded-sm px-4 py-2">
+          <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.18em]">
+            <span className="text-[var(--act-accent)] tabular-nums">{meta.no}</span>
+            <span className="truncate px-2 text-ink/72">{meta.short}</span>
+            <span className="text-ink/38 tabular-nums">{SECTIONS.length}</span>
           </div>
-          <div className="relative h-[2px] overflow-hidden rounded-full bg-white/10">
-            <div ref={bar} className="absolute inset-0 origin-left bg-gradient-to-r from-cosmic via-cyan to-nebula" style={{ transform: "scaleX(0)" }} />
+          <div className="relative h-[1.5px] overflow-hidden bg-white/10">
+            <div ref={bar} className="absolute inset-0 origin-left bg-[var(--act-accent)] transition-colors duration-700" style={{ transform: "scaleX(0)" }} />
           </div>
         </div>
         <MagButton variant="icon" title="Next section (→ / ↓)" disabled={index === SECTIONS.length - 1} onClick={rt.next}>
@@ -339,30 +367,33 @@ export default function HUD() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.3 }}
+            transition={{ duration: 0.28 }}
             data-scroll-lock
-            className="pointer-events-auto absolute inset-0 overflow-y-auto bg-void/92 px-6 py-20 backdrop-blur-md sm:px-14"
+            className="pointer-events-auto absolute inset-0 overflow-y-auto bg-[#020307]/96 px-6 py-20 sm:px-14"
           >
-            <button onClick={() => settings.set({ overlay: null })} aria-label="Close chapters" className="absolute right-6 top-6 flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.18em] text-ink/60 hover:text-cyan sm:right-10">
+            <button onClick={() => settings.set({ overlay: null })} aria-label="Close chapters" className="absolute right-6 top-6 flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.18em] text-ink/60 hover:text-ink sm:right-10">
               Close <span className="text-ink/30">Esc</span> <Icon name="close" size={16} />
             </button>
-            <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
-              <div className="mono-label">Five-Act Journey Navigation</div>
+            <div className="mb-10 flex flex-wrap items-end justify-between gap-4 border-b hairline pb-5">
+              <div>
+                <div className="mono-label">Five-Act Archive</div>
+                <div className="display mt-2 text-[clamp(24px,3vw,36px)] text-ink">Chapter Index</div>
+              </div>
               <button
                 type="button"
                 onClick={() => settings.set({ overlay: "quiz" })}
-                className="inline-flex items-center gap-2 rounded-full border border-cyan/40 bg-cyan/10 px-4 py-2 font-mono text-[10.5px] uppercase tracking-[0.14em] text-cyan hover:bg-cyan/20"
+                className="inline-flex items-center gap-2 rounded-sm border border-white/18 bg-white/[0.04] px-4 py-2 font-mono text-[10px] uppercase tracking-[0.16em] text-ink/85 transition-colors hover:border-[var(--act-accent)] hover:text-[var(--act-accent)]"
               >
                 <Icon name="quiz" size={14} />
-                Take Knowledge Check
+                Knowledge Check
               </button>
             </div>
             <div className="grid gap-x-8 gap-y-10 md:grid-cols-2 xl:grid-cols-5">
               {CHAPTERS.map((c, ci) => (
-                <motion.div key={c.no} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.06 * ci + 0.06, duration: 0.5 }}>
-                  <div className="font-mono text-xs text-cyan">ACT {c.no}</div>
-                  <div className="display mt-2 text-[24px] text-ink">{c.name}</div>
-                  <div className="mt-1 text-[12.5px] text-ink/45">{c.blurb}</div>
+                <motion.div key={c.no} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 * ci + 0.04, duration: 0.45 }}>
+                  <div className="font-mono text-[10px] uppercase tracking-[0.22em] text-ink/48">ACT {c.no}</div>
+                  <div className="display mt-2 text-[22px] text-ink">{c.name}</div>
+                  <div className="mt-1 text-[12px] text-ink/45">{c.blurb}</div>
                   <ul className="mt-4 space-y-1 border-l hairline">
                     {SECTIONS.filter((s) => s.chapter === ci).map((s) => {
                       const i = SECTIONS.indexOf(s);
@@ -375,10 +406,10 @@ export default function HUD() {
                             }}
                             className={cn(
                               "group -ml-px flex w-full items-baseline gap-2.5 border-l py-1.5 pl-3.5 text-left transition-colors",
-                              i === index ? "border-cyan text-ink" : "border-transparent text-ink/60 hover:border-cyan/60 hover:text-ink"
+                              i === index ? "border-[var(--act-accent)] text-ink" : "border-transparent text-ink/58 hover:border-white/40 hover:text-ink"
                             )}
                           >
-                            <span className="font-mono text-[10px] text-cyan/80 tabular-nums">{s.no}</span>
+                            <span className="font-mono text-[10px] text-ink/45 tabular-nums group-hover:text-[var(--act-accent)]">{s.no}</span>
                             <span className="text-[13px]">{s.title}</span>
                           </button>
                         </li>

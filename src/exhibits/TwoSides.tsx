@@ -391,7 +391,7 @@ export default function TwoSides({ active }: { active: boolean }) {
 
       {/* divider — sits on the seam between the two panels */}
       <div className="absolute inset-y-0 w-px bg-gradient-to-b from-transparent via-cyan/70 to-transparent" style={{ left: `${split * 100}%` }} onPointerDown={(e) => { dragging.current = true; (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); }} onPointerMove={(e) => dragging.current && setFrom(e)} onPointerUp={() => (dragging.current = false)} />
-      <div className="absolute top-1/2 h-14 w-14 -translate-x-1/2 -translate-y-1/2 cursor-ew-resize rounded-full border border-cyan/50 bg-void/80 backdrop-blur" style={{ left: `${split * 100}%` }} onPointerDown={(e) => { dragging.current = true; (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); }} onPointerMove={(e) => dragging.current && setFrom(e)} onPointerUp={() => (dragging.current = false)} role="separator" aria-label="Drag to resize the two environments" aria-valuenow={Math.round(split * 100)} aria-valuemin={10} aria-valuemax={90}>
+      <div className="absolute top-1/2 h-14 w-14 -translate-x-1/2 -translate-y-1/2 cursor-ew-resize rounded-full border border-[var(--act-accent)]/55 bg-void/92" style={{ left: `${split * 100}%` }} onPointerDown={(e) => { dragging.current = true; (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); }} onPointerMove={(e) => dragging.current && setFrom(e)} onPointerUp={() => (dragging.current = false)} role="separator" aria-label="Drag to resize the two environments" aria-valuenow={Math.round(split * 100)} aria-valuemin={10} aria-valuemax={90}>
         <div className="grid h-full place-items-center font-mono text-[9px] tracking-widest text-cyan">↔</div>
       </div>
 
