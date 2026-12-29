@@ -14,9 +14,9 @@
  */
 import { useEffect, useMemo, useRef, type ReactNode } from "react";
 import { useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
-import { Html } from "@react-three/drei";
 import * as THREE from "three";
 import { mulberry32 } from "@/lib/rng";
+import { SceneLabel } from "./SceneLabel";
 
 /** Schwarzschild radius: Rs = 2GM/c² ≈ 2.95 km × (M / M☉). */
 export const RS_KM_PER_MSUN = 2.953;
@@ -427,12 +427,7 @@ export function Jets({ rs, on, opacity = 1 }: { rs: number; on: boolean; opacity
 
 /* ------------------------------------------------------------------ labels */
 export function BHLabel({ position, children, tone = "amber" }: { position: [number, number, number]; children: ReactNode; tone?: "amber" | "cyan" | "violet" }) {
-  const c = tone === "cyan" ? "border-cyan/40 text-cyan" : tone === "violet" ? "border-nebula/60 text-[#cdb8ff]" : "border-amber/50 text-amber";
-  return (
-    <Html position={position} center zIndexRange={[6, 0]} style={{ pointerEvents: "none" }}>
-      <div className={`whitespace-nowrap rounded-full border bg-void/85 px-2.5 py-1 font-mono text-[9.5px] uppercase tracking-[0.14em] ${c}`}>{children}</div>
-    </Html>
-  );
+  return <SceneLabel position={position} tone={tone} renderOrder={24}>{children}</SceneLabel>;
 }
 
 /* ------------------------------------------------------------------ photon paths */

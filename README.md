@@ -1,9 +1,9 @@
-# HOLES IN SPACE 3.1 — The Cinematic Edition
+# HOLES IN SPACE 4.0 — The 21st.dev Cinematic Presentation Redesign
 
 > *The voids, the abyss, and the mysteries of our universe.*
 > *The universe is not empty. It is full of mysteries.*
 
-A five-act, 20-slide widescreen (1920×1080) interactive WebGL documentary built on a **10-archetype presentation design system** (`src/components/SlideLayouts.tsx`) so every slide has its own deliberate, cinematic composition rather than repeating a two-column template.
+A five-act, 20-slide widescreen (1920×1080) interactive WebGL documentary built on a **16-archetype presentation design system** (`src/components/SlideLayouts.tsx`) and custom **21st.dev-inspired cosmic UI primitives** (`src/components/cosmic21.tsx`: `CosmicSpotlight`, `CosmicGridMask`, `FluidAuraStatGrid`, `AnimatedBeamFlow`, `TextNarrativeReveal`, and `EditorialColumnShowcase`), implemented natively with React 19, Tailwind CSS v4, and `motion/react` with zero extra dependencies.
 
 ## Quick Start
 

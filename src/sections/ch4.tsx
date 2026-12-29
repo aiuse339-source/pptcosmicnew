@@ -5,6 +5,7 @@ import { rt, settings, useActive, useSectionState } from "@/state/store";
 import { Head, Page, P, type SectionProps } from "./shell";
 import { Cite, Icon, MagButton, Reveal, Segmented, SourceNote, Tag, Term } from "@/components/ui";
 import { DataStoryHeader, FinalFrameStage } from "@/components/SlideLayouts";
+import { EditorialColumnShowcase } from "@/components/cosmic21";
 import { SceneBox } from "@/scenes/SceneBox";
 import { BlackHole, makeStarTexture, useScreenAnchor } from "@/scenes/blackhole";
 import { GrowthChart, H0Chart, S8Chart } from "@/charts/charts";
@@ -127,25 +128,33 @@ export function S18({ index }: SectionProps) {
           }
         />
 
-        {/* Three editorial insight statements */}
-        <div className="grid gap-6 md:grid-cols-3">
-          {[
-            { n: "01", h: "General relativity", t: <>Tested across 20+ orders of magnitude — from expanding voids to EHT shadows, S2 precession &amp; gravitational waves.</>, c: "#7fd4e6" },
-            { n: "02", h: "Dark sector physics", t: <>Void counts &amp; shapes constrain <Term id="dark-matter">dark matter</Term> and <Term id="dark-energy">dark energy</Term>; black holes expose extreme gravity.</>, c: "#e8b06d" },
-            { n: "03", h: "Open tensions", t: <>The <Term id="hubble-tension">H₀ tension</Term>, <Term id="s8-tension">S₈ tension</Term>, supermassive seeds, and Hawking's information puzzle remain unresolved.</>, c: "#b6b4e8" },
-          ].map((p, i) => (
-            <Reveal key={p.n} active={active} delay={0.25 + i * 0.08}>
-              <div className="space-y-1">
-                <div className="flex items-center gap-2 font-mono text-[9.5px] uppercase tracking-[0.18em]" style={{ color: p.c }}>
-                  <span className="tabular-nums">{p.n}</span>
-                  <span className="h-px w-4" style={{ background: p.c }} />
-                  <span>{p.h}</span>
-                </div>
-                <p className="text-[12.5px] leading-relaxed text-ink/70">{p.t}</p>
-              </div>
-            </Reveal>
-          ))}
-        </div>
+        {/* Three editorial insight columns */}
+        <EditorialColumnShowcase
+          active={active}
+          items={[
+            {
+              index: "01 · Theory",
+              title: "General relativity",
+              meta: "20+ orders of scale",
+              accent: "#7fd4e6",
+              body: <>Tested across 20+ orders of magnitude — from expanding voids to EHT shadows, S2 precession &amp; gravitational waves.</>,
+            },
+            {
+              index: "02 · Composition",
+              title: "Dark sector physics",
+              meta: "ΛCDM probes",
+              accent: "#e8b06d",
+              body: <>Void counts &amp; shapes constrain <Term id="dark-matter">dark matter</Term> and <Term id="dark-energy">dark energy</Term>; black holes expose extreme gravity.</>,
+            },
+            {
+              index: "03 · Frontier",
+              title: "Open tensions",
+              meta: "Active research",
+              accent: "#b6b4e8",
+              body: <>The <Term id="hubble-tension">H₀ tension</Term>, <Term id="s8-tension">S₈ tension</Term>, supermassive seeds, and Hawking&apos;s information puzzle remain unresolved.</>,
+            },
+          ]}
+        />
 
         {/* Full-width Data Story Visual Stage */}
         <Reveal active={active} delay={0.35} y={20}>
@@ -315,9 +324,12 @@ export function S19({ index }: SectionProps) {
             </motion.p>
           )}
           {phase === 2 && (
-            <motion.p key="q2" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 2.0, ease: [0.2, 0.8, 0.2, 1] }} className="display text-gradient mt-5 max-w-[980px] text-[clamp(22px,3.6vw,54px)] !leading-[1.12]">
-              Yet the greatest mystery may not be what exists in the darkness, but how much of the universe we have yet to understand.
-            </motion.p>
+            <motion.div key="q2" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 2.0, ease: [0.2, 0.8, 0.2, 1] }} className="mt-5 flex flex-col items-center">
+              <div className="mb-5 h-px w-20 bg-white/30" />
+              <p className="display text-gradient max-w-[980px] text-[clamp(22px,3.6vw,54px)] !leading-[1.12]">
+                Yet the greatest mystery may not be what exists in the darkness, but how much of the universe we have yet to understand.
+              </p>
+            </motion.div>
           )}
         </AnimatePresence>
       </div>
@@ -390,7 +402,7 @@ export function S20({ index }: SectionProps) {
             <MagButton onClick={() => rt.goTo(0)}>Back to opening ↑</MagButton>
           </div>
           <div className="font-mono text-[9.5px] leading-relaxed text-ink/35">
-            Holes in Space 3.1 · The Cinematic Edition
+            Holes in Space 4.0 · The 21st.dev Cinematic Redesign
           </div>
         </div>
 

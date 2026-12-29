@@ -322,3 +322,156 @@ export function FinalFrameStage({
     </div>
   );
 }
+
+/* ---------------------------------------------------------------- Layout 11 · Magazine-Style Editorial Spread */
+export function MagazineSpread({
+  masthead,
+  lead,
+  columns,
+  footer,
+  className,
+}: {
+  masthead: ReactNode;
+  lead: ReactNode;
+  columns: ReactNode;
+  footer?: ReactNode;
+  className?: string;
+}) {
+  return (
+    <div className={cn("w-full space-y-7", className)}>
+      <div className="border-b hairline pb-5">{masthead}</div>
+      <div className="grid gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-start">
+        <div>{lead}</div>
+        <div>{columns}</div>
+      </div>
+      {footer && <div className="border-t hairline pt-4">{footer}</div>}
+    </div>
+  );
+}
+
+/* ---------------------------------------------------------------- Layout 12 · Spatial Floating Annotation Layer */
+export function SpatialAnnotationBadge({
+  label,
+  value,
+  accent = "var(--act-accent)",
+  align = "left",
+  className,
+}: {
+  label: string;
+  value: ReactNode;
+  accent?: string;
+  align?: "left" | "right";
+  className?: string;
+}) {
+  return (
+    <div
+      className={cn(
+        "pointer-events-auto border-white/10 bg-[#020307]/76 px-3.5 py-2.5",
+        align === "left" ? "border-l-2 text-left" : "border-r-2 text-right",
+        className
+      )}
+      style={{ borderColor: accent }}
+    >
+      <div className="font-mono text-[9px] uppercase tracking-[0.2em]" style={{ color: accent }}>
+        {label}
+      </div>
+      <div className="mt-1 font-mono text-[12px] text-ink/88">{value}</div>
+    </div>
+  );
+}
+
+/* ---------------------------------------------------------------- Layout 13 · Full-Width Scientific Diagram Composition */
+export function DiagramStage({
+  header,
+  diagram,
+  caption,
+  className,
+}: {
+  header: ReactNode;
+  diagram: ReactNode;
+  caption?: ReactNode;
+  className?: string;
+}) {
+  return (
+    <div className={cn("w-full space-y-5", className)}>
+      {header}
+      <div className="border-y hairline bg-[#050711]/55 px-4 py-6 sm:px-6">{diagram}</div>
+      {caption && <div className="flex flex-wrap items-start justify-between gap-4">{caption}</div>}
+    </div>
+  );
+}
+
+/* ---------------------------------------------------------------- Layout 14 · Visual Showcase Dock */
+export function VisualShowcaseDock({
+  items,
+  activeKey,
+  onSelect,
+  className,
+}: {
+  items: { key: string; index: string; label: string; sub?: string }[];
+  activeKey: string;
+  onSelect: (key: string) => void;
+  className?: string;
+}) {
+  return (
+    <div className={cn("grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5", className)}>
+      {items.map((it) => {
+        const sel = it.key === activeKey;
+        return (
+          <button
+            key={it.key}
+            type="button"
+            onClick={() => onSelect(it.key)}
+            aria-pressed={sel}
+            className={cn(
+              "group border-t pt-2.5 text-left transition-all duration-250",
+              sel ? "border-[var(--act-accent)] text-ink" : "border-white/14 text-ink/46 hover:border-white/38 hover:text-ink/84"
+            )}
+          >
+            <div className="font-mono text-[9px] uppercase tracking-[0.14em] tabular-nums opacity-65">
+              {it.index}
+              {it.sub && <span className="ml-1.5 opacity-80">· {it.sub}</span>}
+            </div>
+            <div className="mt-1 font-mono text-[10px] uppercase tracking-[0.13em]">{it.label}</div>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+/* ---------------------------------------------------------------- Layout 15 · Dramatic Numerical Row */
+export function DramaticNumberRow({
+  children,
+  className,
+}: {
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <div className={cn("grid gap-8 border-t hairline pt-6 md:grid-cols-3 md:items-end", className)}>
+      {children}
+    </div>
+  );
+}
+
+/* ---------------------------------------------------------------- Layout 16 · Layered Backdrop Frame */
+export function LayeredBackdropFrame({
+  backdrop,
+  grid,
+  children,
+  className,
+}: {
+  backdrop?: ReactNode;
+  grid?: ReactNode;
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <div className={cn("relative w-full overflow-hidden", className)}>
+      {backdrop}
+      {grid}
+      <div className="relative z-10">{children}</div>
+    </div>
+  );
+}

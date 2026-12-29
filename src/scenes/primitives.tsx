@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, type MutableRefObject, type ReactNode } from "react";
 import { useFrame, type ThreeEvent } from "@react-three/fiber";
-import { Html } from "@react-three/drei";
 import * as THREE from "three";
 import { Spring, damp } from "@/lib/rng";
+import { SceneLabel } from "./SceneLabel";
 
 const CV = /* glsl */ `
 attribute vec3 aColor; attribute float aSize;
@@ -155,12 +155,7 @@ export function Fresnel({
 }
 
 export function Label({ position, children, tone = "cyan" }: { position: [number, number, number]; children: ReactNode; tone?: "cyan" | "amber" | "violet" }) {
-  const c = tone === "amber" ? "border-amber/40 text-amber" : tone === "violet" ? "border-nebula/60 text-[#cdb8ff]" : "border-cyan/35 text-ink/90";
-  return (
-    <Html position={position} center zIndexRange={[5, 0]} style={{ pointerEvents: "none" }}>
-      <div className={`whitespace-nowrap rounded-full border bg-void/75 px-2.5 py-1 font-mono text-[9.5px] uppercase tracking-[0.14em] ${c}`}>{children}</div>
-    </Html>
-  );
+  return <SceneLabel position={position} tone={tone} renderOrder={20}>{children}</SceneLabel>;
 }
 
 /** Seeded point on / in a sphere helper. */

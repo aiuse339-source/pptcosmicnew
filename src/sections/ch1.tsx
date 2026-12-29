@@ -4,6 +4,7 @@ import { useActive, useSectionState, settings } from "@/state/store";
 import { Head, type SectionProps } from "./shell";
 import { Cite, Icon, MagButton, Reveal, SourceNote, Stat, Tag } from "@/components/ui";
 import { ExhibitCornerNote, FullBleedSlide, TimelineRail } from "@/components/SlideLayouts";
+import { CosmicSpotlight } from "@/components/cosmic21";
 import { UniformVsWeb } from "@/exhibits/canvas2d";
 import { SceneBox } from "@/scenes/SceneBox";
 import { useOrbit } from "@/scenes/orbit";
@@ -56,9 +57,11 @@ export function S04({ index }: SectionProps) {
           <Stat active={active} value={7} suffix="%" label="sample galaxies*" note="M_r < −20.09" />
         </Reveal>
 
-        <ExhibitCornerNote label="Survey caveat *" className="max-w-[390px]">
-          The ~62% filling factor is specific to the SDSS DR7 VoidFinder catalogue (Pan, Vogeley, Hoyle, Choi &amp; Park 2012) — it depends on algorithm, galaxy tracer, and density threshold.
-        </ExhibitCornerNote>
+        <CosmicSpotlight color="rgba(127,212,230,0.12)" size={240} borderGlow={false} className="max-w-[390px]">
+          <ExhibitCornerNote label="Survey caveat *">
+            The ~62% filling factor is specific to the SDSS DR7 VoidFinder catalogue (Pan, Vogeley, Hoyle, Choi &amp; Park 2012) — it depends on algorithm, galaxy tracer, and density threshold.
+          </ExhibitCornerNote>
+        </CosmicSpotlight>
       </div>
     </FullBleedSlide>
   );
@@ -100,10 +103,10 @@ export function S05({ index }: SectionProps) {
           { k: "03 · Walls / sheets", c: "#9db0e8", t: "Flattened structures bounding voids, like the Sloan Great Wall." },
           { k: "04 · Voids", c: "#7fd4e6", t: "Low-density bubbles spanning tens of megaparsecs across survey volumes." },
         ].map((item) => (
-          <div key={item.k} className="border-l pl-3" style={{ borderColor: `${item.c}70` }}>
+          <CosmicSpotlight key={item.k} color={`${item.c}22`} size={220} borderGlow={false} className="border-l pl-3 py-1" >
             <div className="font-mono text-[9.5px] uppercase tracking-[0.16em]" style={{ color: item.c }}>{item.k}</div>
             <div className="mt-1 text-[11.5px] leading-snug text-ink/66">{item.t}</div>
-          </div>
+          </CosmicSpotlight>
         ))}
       </Reveal>
     </FullBleedSlide>

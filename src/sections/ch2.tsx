@@ -4,6 +4,7 @@ import { settings, useActive, useSectionState } from "@/state/store";
 import { Head, Page, P, type SectionProps } from "./shell";
 import { Cite, FlipCard, Icon, MagButton, Reveal, Segmented, Slider, SourceNote, Tag, Term } from "@/components/ui";
 import { FullBleedSlide, InfographicBand } from "@/components/SlideLayouts";
+import { AnimatedBeamFlow } from "@/components/cosmic21";
 import { DarkMatterView, ExpansionView, GalaxyEnvironment } from "@/exhibits/canvas2d";
 import { SceneBox } from "@/scenes/SceneBox";
 import { useOrbit } from "@/scenes/orbit";
@@ -140,6 +141,19 @@ export function S07({ index }: SectionProps) {
                   <div><strong className="text-ink">Weak lensing.</strong> The Bullet Cluster separates mass from hot gas <Cite id="clowe2006" />.</div>
                   <div><strong className="text-ink">Web growth.</strong> Required to amplify ~10⁻⁵ CMB ripples in 13.8 Gyr.</div>
                 </div>
+              </div>
+              <div className="lg:col-span-2 border-t hairline pt-3">
+                <AnimatedBeamFlow
+                  active={active && tab === "matter"}
+                  beamColor="#b6b4e8"
+                  caption="Schematic causal chain — how dark-matter gravity shapes large-scale structure"
+                  nodes={[
+                    { id: "cmb", eyebrow: "z ≈ 1,100", title: "CMB Ripples", sub: "Tiny density variations (~10⁻⁵) imprinted in the early plasma.", accent: "#7fd4e6" },
+                    { id: "dm", eyebrow: "Gravity", title: "Dark Matter Halos", sub: "Unseen mass collapses first, creating gravitational wells.", accent: "#b6b4e8" },
+                    { id: "web", eyebrow: "Baryons", title: "Galaxies & Filaments", sub: "Ordinary gas cools into halos, lighting up the cosmic web.", accent: "#e8b06d" },
+                    { id: "void", eyebrow: "Under-dense", title: "Expanding Voids", sub: "Emptied regions grow faster than the cosmic mean.", accent: "#7fd4e6" },
+                  ]}
+                />
               </div>
             </motion.div>
           ) : (

@@ -1,4 +1,43 @@
-# Changelog — Holes in Space 3.1 (The Cinematic Edition)
+# Changelog — Holes in Space 4.0 (The 21st.dev Cinematic Presentation Redesign)
+
+## Version 4.0 — 21st.dev-Inspired Primitives & 16-Archetype System
+
+### 21st.dev Research & Native Adaptation (`src/components/cosmic21.tsx`)
+- Researched public 21st.dev patterns (`@ibelick/spotlight`, `@ravikatiyar162/animated-hero-section-1`, `@ravikatiyar162/image-showcase`, and `@abushaidislam7` editorial columns, text scroll reveal, fluid aura stats, and animated beam) and adapted them natively using existing `motion/react` + Tailwind CSS v4 + CSS radial gradients (no new npm packages, no heavy `backdrop-filter: blur` over WebGL canvases, and no extra WebGL contexts).
+- Added reusable primitives:
+  - `CosmicSpotlight` — spring cursor-following radial illumination confined to interactive panels.
+  - `CosmicGridMask` — subtle radially masked coordinate grid backdrop.
+  - `FluidAuraStatGrid` — 3-column editorial metric grid with superscript units and hover aura.
+  - `AnimatedBeamFlow` — SVG `linearGradient` pulse schematic connecting causal stages.
+  - `TextNarrativeReveal` — calm staggered documentary line reveal.
+  - `EditorialColumnShowcase` — top-ruled magazine columns with cursor spotlight feedback.
+
+### Expanded 16-Archetype Slide System (`src/components/SlideLayouts.tsx`)
+- Expanded from 10 to **16 reusable archetypes** by adding `MagazineSpread`, `SpatialAnnotationBadge`, `DiagramStage`, `VisualShowcaseDock`, `DramaticNumberRow`, and `LayeredBackdropFrame`.
+
+### Act-by-Act V4.0 Upgrades
+- **§01 (Opening):** Added `CosmicGridMask` depth reticle and `TextNarrativeReveal` documentary cadence.
+- **§03 (Understanding the Universe):** Upgraded headline metrics to `FluidAuraStatGrid` (`13.8 Gyr`, `93 Gly`, `>20 orders`) and added `CosmicGridMask` inside the logarithmic `ScaleLadder` band.
+- **§04 (What Are Cosmic Voids?):** Wrapped the survey caveat annotation in `CosmicSpotlight`.
+- **§05 (The Cosmic Web):** Wrapped the 4 bottom cosmic-web structural legend items in `CosmicSpotlight`.
+- **§07 (Dark Matter & Dark Energy):** Added `AnimatedBeamFlow` causal growth chain (`CMB Ripples` → `Dark Matter Halos` → `Galaxies & Filaments` → `Expanding Voids`).
+- **§10 (What Is a Black Hole?):** Switched `Rₛ = 2GM/c²` callout to `SpatialAnnotationBadge`.
+- **§12 (Anatomy of a Black Hole):** Replaced the manual 5-part bottom buttons with `VisualShowcaseDock`.
+- **§16 (Can Black Holes Die?):** Upgraded the 3-column thermal comparison (`6.17 × 10⁻⁸ K` vs `2.725 K` CMB vs `2.1 × 10⁶⁷ yr`) to `FluidAuraStatGrid`.
+- **§18 (What Do They Teach Us?):** Upgraded the 3 insight columns (`01 General relativity`, `02 Dark sector physics`, `03 Open tensions`) to `EditorialColumnShowcase`.
+- **§19 (The Final Journey):** Added restrained horizontal divider accent between the closing documentary lines.
+- **§20 (References & Sources):** Updated edition footer to `Holes in Space 4.0`.
+
+### Preserved
+- All 20 slides, exact 5-act structure (`src/data/sections.ts`), scientific corrections and citations, separate `H₀ (km/s/Mpc)` and `S₈ (dimensionless)` charts, interactive 3D scenes & spacetime curvature well, glossary, 5-question quiz, and exact `public/ambient.mpeg` soundtrack (3.5 MB).
+
+### Verification & Environment Note
+- Verified with TypeScript (`npx tsc --noEmit`) and production build (`npm run build`), plus `public/ambient.mpeg` file integrity check.
+- Patterns were adapted natively from public 21st.dev references (no 21st.dev MCP server or paid account was used). Automated browser screenshot capture, visual review gallery generation, and ZIP bundling are unavailable in this environment.
+
+---
+
+# Previous Release — Holes in Space 3.1 (The Cinematic Edition)
 
 ## Version 3.1 — Complete 20-Slide Composition Redesign
 

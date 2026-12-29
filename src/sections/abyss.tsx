@@ -3,7 +3,8 @@ import { AnimatePresence, motion } from "motion/react";
 import { settings, useActive, useSectionState } from "@/state/store";
 import { Head, Page, P, type SectionProps } from "./shell";
 import { Cite, Icon, MagButton, Reveal, Segmented, Slider, SourceNote, Stat, Tag, Term } from "@/components/ui";
-import { DataStoryHeader, FullBleedSlide, TimelineRail } from "@/components/SlideLayouts";
+import { DataStoryHeader, FullBleedSlide, SpatialAnnotationBadge, TimelineRail, VisualShowcaseDock } from "@/components/SlideLayouts";
+import { FluidAuraStatGrid } from "@/components/cosmic21";
 import { SceneBox } from "@/scenes/SceneBox";
 import { OrbitRig, useOrbit } from "@/scenes/orbit";
 import { useCanvasLoop } from "@/lib/hooks";
@@ -132,10 +133,13 @@ export function S10({ index }: SectionProps) {
         <P active={active} delay={0.35}>
           A region of spacetime where gravity is so strong that <strong>nothing inside the event horizon can escape</strong> — not light, not signals, not matter. At distance, it pulls identically to a star of the same mass under <Term id="general-relativity">general relativity</Term>.
         </P>
-        <Reveal active={active} delay={0.55} className="border-l-2 border-amber/65 pl-4">
-          <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-amber">Schwarzschild Radius</div>
-          <div className="display mt-1 text-[clamp(24px,2.8vw,38px)] text-ink">Rₛ = 2GM / c²</div>
-          <div className="mt-1 text-[12px] text-ink/55">
+        <Reveal active={active} delay={0.55} className="space-y-1.5">
+          <SpatialAnnotationBadge
+            label="Schwarzschild Radius"
+            accent="#e8b06d"
+            value={<span className="display text-[clamp(24px,2.8vw,38px)] text-ink">Rₛ = 2GM / c²</span>}
+          />
+          <div className="pl-3.5 text-[12px] text-ink/55">
             One-way causal boundary, not a physical tear in space <Cite id="schwarzschild1916" />.
           </div>
         </Reveal>
@@ -380,26 +384,16 @@ export function S12({ index }: SectionProps) {
           </AnimatePresence>
         </div>
 
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
-          {PART_LIST.map((p, i) => {
-            const sel = p.k === part;
-            return (
-              <button
-                key={p.k}
-                type="button"
-                onClick={() => setPart(p.k)}
-                aria-pressed={sel}
-                className={cn(
-                  "border-t pt-2 text-left transition-colors",
-                  sel ? "border-amber text-ink" : "border-white/15 text-ink/48 hover:border-white/40 hover:text-ink/82"
-                )}
-              >
-                <div className="font-mono text-[9px] tabular-nums opacity-60">0{i + 1} · {p.radius}</div>
-                <div className="mt-0.5 font-mono text-[10px] uppercase tracking-[0.12em]">{p.label}</div>
-              </button>
-            );
-          })}
-        </div>
+        <VisualShowcaseDock
+          activeKey={part}
+          onSelect={setPart}
+          items={PART_LIST.map((p, i) => ({
+            key: p.k,
+            index: `0${i + 1}`,
+            label: p.label,
+            sub: p.radius,
+          }))}
+        />
       </div>
     </FullBleedSlide>
   );
@@ -691,24 +685,36 @@ export function S16({ index }: SectionProps) {
           right={<Tag kind="debated">Theoretical prediction · never directly observed</Tag>}
         />
 
-        {/* Giant thermal comparison row */}
-        <div className="grid gap-8 md:grid-cols-3 md:items-end">
-          <Reveal active={active} delay={0.25}>
-            <div className="font-mono text-[9.5px] uppercase tracking-[0.18em] text-[#b6b4e8]">1 M☉ black hole</div>
-            <div className="display mt-1 text-[clamp(30px,3.8vw,54px)] text-ink tabular-nums">6.17 × 10⁻⁸ K</div>
-            <div className="mt-1 text-[11.5px] text-ink/52">Theoretical Hawking temperature</div>
-          </Reveal>
-          <Reveal active={active} delay={0.35}>
-            <div className="font-mono text-[9.5px] uppercase tracking-[0.18em] text-cyan">Cosmic microwave background</div>
-            <div className="display mt-1 text-[clamp(30px,3.8vw,54px)] text-cyan tabular-nums">2.725 K</div>
-            <div className="mt-1 text-[11.5px] text-ink/52">~44 million times hotter — holes currently absorb more than they emit</div>
-          </Reveal>
-          <Reveal active={active} delay={0.45}>
-            <div className="font-mono text-[9.5px] uppercase tracking-[0.18em] text-amber">1 M☉ evaporation time</div>
-            <div className="display mt-1 text-[clamp(30px,3.8vw,54px)] text-amber tabular-nums">2.1 × 10⁶⁷ yr</div>
-            <div className="mt-1 text-[11.5px] text-ink/52">Ignoring CMB accretion (Universe ≈ 1.38 × 10¹⁰ yr)</div>
-          </Reveal>
-        </div>
+        {/* Fluid Aura thermal comparison row */}
+        <FluidAuraStatGrid
+          active={active}
+          items={[
+            {
+              display: "6.17 × 10⁻⁸",
+              unit: "K",
+              label: "1 M☉ black hole · Hawking temperature",
+              detail: "Predicted thermal emission temperature in semi-classical quantum field theory.",
+              accent: "#f2f4f8",
+              aura: "rgba(182,180,232,0.16)",
+            },
+            {
+              display: "2.725",
+              unit: "K",
+              label: "Cosmic microwave background",
+              detail: "~44 million times hotter — stellar-mass holes currently absorb more than they emit.",
+              accent: "#7fd4e6",
+              aura: "rgba(127,212,230,0.16)",
+            },
+            {
+              display: "2.1 × 10⁶⁷",
+              unit: "yr",
+              label: "1 M☉ evaporation time",
+              detail: "Ignoring CMB accretion (observable universe age ≈ 1.38 × 10¹⁰ yr).",
+              accent: "#e8b06d",
+              aura: "rgba(232,176,109,0.16)",
+            },
+          ]}
+        />
 
         {/* Full-width HawkingChart */}
         <Reveal active={active} delay={0.4} y={20} className="border-y hairline py-4">

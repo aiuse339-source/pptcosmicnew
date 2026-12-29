@@ -1,7 +1,8 @@
 import { useActive, useSectionState } from "@/state/store";
 import { Head, Page, P, type SectionProps } from "./shell";
-import { Cite, Reveal, SourceNote, SplitHeading, Tag, Term } from "@/components/ui";
-import { GiantStatBlock, InfographicBand } from "@/components/SlideLayouts";
+import { Cite, Reveal, SourceNote, Tag, Term } from "@/components/ui";
+import { InfographicBand } from "@/components/SlideLayouts";
+import { CosmicGridMask, FluidAuraStatGrid, TextNarrativeReveal } from "@/components/cosmic21";
 import { ParticleTitle } from "@/exhibits/canvas2d";
 import TwoSides from "@/exhibits/TwoSides";
 
@@ -11,18 +12,21 @@ export function S01({ index }: SectionProps) {
   const st = useSectionState(index);
   return (
     <div className="relative min-h-[100svh] w-full overflow-hidden">
+      <CosmicGridMask step={64} opacity={0.05} />
       <ParticleTitle active={st !== "far"} />
       <h1 className="sr-only">Holes in Space — the voids, the abyss and the mysteries of our universe</h1>
-      <div className="pointer-events-none absolute inset-x-0 bottom-[14svh] flex flex-col items-center px-6 text-center">
-        <Reveal active={active} delay={2.1} className="font-mono text-[10.5px] uppercase tracking-[0.32em] text-ink/72 sm:text-[12px]">
-          The Voids, the Abyss, and the Mysteries of Our Universe.
-        </Reveal>
-        <SplitHeading
-          as="p"
-          text={"“What happens when the universe creates places where matter is almost nowhere to be found... and places where gravity becomes so powerful that even light cannot escape?”"}
+      <div className="pointer-events-none absolute inset-x-0 bottom-[13svh] flex flex-col items-center px-6 text-center">
+        <TextNarrativeReveal
           active={active}
-          delay={2.6}
-          className="display mt-5 max-w-[880px] text-[clamp(15px,1.75vw,25px)] !font-normal !leading-[1.34] !tracking-[-0.005em] text-ink/82"
+          delay={2.0}
+          lines={[
+            <div key="sub" className="font-mono text-[10.5px] uppercase tracking-[0.32em] text-ink/75 sm:text-[12px]">
+              The Voids, the Abyss, and the Mysteries of Our Universe.
+            </div>,
+            <p key="q" className="display mx-auto max-w-[880px] text-[clamp(15px,1.75vw,25px)] !font-normal !leading-[1.34] !tracking-[-0.005em] text-ink/84">
+              “What happens when the universe creates places where matter is almost nowhere to be found... and places where gravity becomes so powerful that even light cannot escape?”
+            </p>,
+          ]}
         />
       </div>
       <Reveal active={active} delay={4.1} className="absolute bottom-6 left-5 hidden items-center gap-3 sm:left-8 md:flex">
@@ -124,37 +128,42 @@ export function S03({ index }: SectionProps) {
             </Reveal>
           </div>
 
-          <div className="grid gap-8 border-t hairline pt-6 md:grid-cols-[1fr_1fr_auto] md:items-end">
-            <GiantStatBlock
-              active={active}
-              value={13.8}
-              decimals={1}
-              suffix=" Gyr"
-              unitLabel="Approximate cosmic age"
-              definition="Flat ΛCDM model estimate from cosmic microwave background observations (Planck 2018)."
-              accent="#f2f4f8"
-              delay={0.25}
-            />
-            <GiantStatBlock
-              active={active}
-              value={93}
-              suffix=" Gly"
-              unitLabel="Observable universe diameter"
-              definition="Comoving diameter today (~8.8 × 10²⁶ m). Space beyond this horizon cannot be observed."
-              accent="#7fd4e6"
-              delay={0.38}
-            />
-            <Reveal active={active} delay={0.5} className="max-w-[260px] border-l border-amber/55 pl-4 pb-1">
-              <div className="display text-[clamp(24px,2.8vw,38px)] text-amber tabular-nums">&gt;20 orders</div>
-              <div className="mt-1 font-mono text-[9.5px] uppercase tracking-[0.16em] text-ink/60">of magnitude in scale</div>
-              <div className="mt-1 text-[11.5px] leading-snug text-ink/48">Between a stellar horizon and the observable cosmos.</div>
-            </Reveal>
-          </div>
+          <FluidAuraStatGrid
+            active={active}
+            items={[
+              {
+                value: 13.8,
+                decimals: 1,
+                unit: "Gyr",
+                label: "Approximate cosmic age",
+                detail: "Flat ΛCDM model estimate from cosmic microwave background observations (Planck 2018).",
+                accent: "#f2f4f8",
+                aura: "rgba(242,244,248,0.12)",
+              },
+              {
+                value: 93,
+                unit: "Gly",
+                label: "Observable diameter",
+                detail: "Comoving diameter today (~8.8 × 10²⁶ m). Space beyond this horizon cannot be observed.",
+                accent: "#7fd4e6",
+                aura: "rgba(127,212,230,0.16)",
+              },
+              {
+                display: ">20",
+                unit: "orders",
+                label: "Span of cosmic scale",
+                detail: "Between a stellar black-hole horizon and the observable universe.",
+                accent: "#e8b06d",
+                aura: "rgba(232,176,109,0.15)",
+              },
+            ]}
+          />
         </div>
 
         {/* Full-Width Logarithmic Scale Ruler Infographic (Layout D) */}
         <Reveal active={active} delay={0.45} y={20}>
           <InfographicBand
+            className="relative overflow-hidden"
             label="Both darknesses, one logarithmic ruler (metres)"
             rightMeta={
               <span className="flex gap-4">
@@ -163,6 +172,7 @@ export function S03({ index }: SectionProps) {
               </span>
             }
           >
+            <CosmicGridMask step={42} opacity={0.045} />
             <ScaleLadder />
           </InfographicBand>
         </Reveal>
