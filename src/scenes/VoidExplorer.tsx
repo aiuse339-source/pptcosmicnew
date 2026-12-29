@@ -6,7 +6,7 @@
  *    CMB Cold Spot patch on a schematic (not-to-scale) last-scattering shell.
  * Click the void: spring-driven expansion + expanding scan grid + info callback.
  */
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useFrame, type ThreeEvent } from "@react-three/fiber";
 import * as THREE from "three";
 import { Spring, gauss, mulberry32 } from "@/lib/rng";
@@ -73,6 +73,12 @@ function Bootes({ orbit, expanded, onVoid, kick, scale }: { orbit: OrbitState; e
       (m.material as THREE.MeshBasicMaterial).opacity = (1 - t.current) * 0.45;
     } else m.visible = false;
   });
+  const lineGeo = useMemo(() => {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.BufferAttribute(new Float32Array([-70, 0, 0, -R, 0, 0]), 3));
+    return g;
+  }, [R]);
+  useEffect(() => () => lineGeo.dispose(), [lineGeo]);
   return (
     <>
       <OrbitRig state={orbit} />
@@ -96,12 +102,9 @@ function Bootes({ orbit, expanded, onVoid, kick, scale }: { orbit: OrbitState; e
         </mesh>
         <Label position={[0, 3.4, 0]}>Milky Way (you) · ≈700 Mly</Label>
       </group>
-      <line>
-        <bufferGeometry>
-          <bufferAttribute attach="attributes-position" args={[new Float32Array([-70, 0, 0, -R, 0, 0]), 3]} />
-        </bufferGeometry>
-        <lineBasicMaterial color="#83e8ff" transparent opacity={0.28} />
-      </line>
+      <lineSegments geometry={lineGeo} raycast={() => null}>
+        <lineBasicMaterial color="#83e8ff" transparent opacity={0.32} />
+      </lineSegments>
     </>
   );
 }

@@ -10,7 +10,7 @@ import { animate } from "motion/react";
 import { SECTIONS } from "@/data/sections";
 import { clamp } from "@/lib/rng";
 import { nav, rt, settings } from "@/state/store";
-import { whoosh } from "@/audio/ambient";
+import { toggleAudioMute, whoosh } from "@/audio/ambient";
 
 export default function Scroller({ children }: { children: ReactNode }) {
   const items = Children.toArray(children);
@@ -170,6 +170,21 @@ export default function Scroller({ children }: { children: ReactNode }) {
           if (!e.metaKey && !e.ctrlKey && !e.altKey) {
             e.preventDefault();
             settings.set({ presentationMode: !st.presentationMode });
+          }
+          break;
+        case "f":
+        case "F":
+          if (!e.metaKey && !e.ctrlKey && !e.altKey) {
+            e.preventDefault();
+            if (document.fullscreenElement) document.exitFullscreen?.();
+            else document.documentElement.requestFullscreen?.().catch(() => {});
+          }
+          break;
+        case "m":
+        case "M":
+          if (!e.metaKey && !e.ctrlKey && !e.altKey) {
+            e.preventDefault();
+            toggleAudioMute();
           }
           break;
       }

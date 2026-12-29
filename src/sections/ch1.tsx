@@ -76,17 +76,17 @@ export function S05({ index }: SectionProps) {
             delay={0.6}
             items={[
               { h: "Clusters (nodes).", t: "The densest knots, where filaments meet — hundreds to thousands of galaxies." },
-              { h: "Filaments.", t: "Long bridges of galaxies, gas and dark matter; they hold roughly half of all matter in a few percent of the volume (Cautun et al. 2014)." },
-              { h: "Walls / sheets.", t: "Flattened structures that bound voids — like the Sloan Great Wall." },
-              { h: "Voids.", t: "Low-density bubbles filling most of space." },
+              { h: "Filaments.", t: <>Long bridges of galaxies, gas and dark matter; they hold roughly half of all matter in a few percent of the volume <Cite id="cautun2014" />.</> },
+              { h: "Walls / sheets.", t: <>Flattened structures that bound voids — like the Sloan Great Wall <Cite id="gott2005" />.</> },
+              { h: "Voids.", t: "Low-density bubbles filling most of survey volume." },
             ]}
           />
           <Reveal active={active} delay={1} className="opt grid grid-cols-2 gap-5 border-t hairline pt-4">
-            <Stat active={active} value={10} suffix=" billion" label="particles in the Millennium Simulation" />
+            <Stat active={active} value={10} suffix=" billion" label="particles in the Millennium Simulation" note="Springel+ 2005" />
             <Stat active={active} value={500} suffix=" h⁻¹ Mpc" label="side of its cubic volume" />
           </Reveal>
           <Callout title="Two ways to look" tone="violet">
-            Flip to <b>2D slice</b> for a thin slab — like the 1986 CfA “slice of the universe”, where voids first appeared as empty bubbles between galaxy walls.
+            Flip to <b>2D slice</b> for a thin slab — like the 1986 CfA “slice of the universe”, where voids first appeared as empty bubbles between galaxy walls. <Cite id="delapparent1986" /><Cite id="springel2005" />
           </Callout>
         </div>
         <Reveal active={active} delay={0.3} y={40} className="h-[min(70svh,660px)] min-h-[360px]">
@@ -153,7 +153,7 @@ export function S06({ index }: SectionProps) {
             <div className="glass h-[150px] p-2.5">
               <CollapseChart active={st !== "far"} D={STAGE_D[stage]} />
             </div>
-            <SourceNote className="opt mt-1.5">1-D Zel'dovich solution: δ = 1/(1 − Dλ) − 1. Overdensities diverge; voids saturate at δ = −1. Linear theory (dotted) wrongly passes below −1.</SourceNote>
+            <SourceNote className="opt mt-1.5">1-D Zel'dovich solution: δ = 1/(1 − Dλ) − 1 <Cite id="zeldovich1970" />. Overdensities diverge; voids saturate at δ = −1. Linear theory (dotted) wrongly passes below −1.</SourceNote>
           </Reveal>
         </div>
         <Reveal active={active} delay={0.3} y={40} className="flex flex-col gap-3">

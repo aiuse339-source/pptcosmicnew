@@ -43,7 +43,7 @@ export function S07({ index }: SectionProps) {
     };
     id = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(id);
-  }, [play]);
+  }, [play, globalPaused]);
   const accelAgo = lookbackGyr(Math.pow((2 * 0.6889) / 0.3111, 1 / 3) - 1);
   return (
     <Page>
@@ -61,8 +61,8 @@ export function S07({ index }: SectionProps) {
                   active={active}
                   delay={0.6}
                   items={[
-                    { h: "Rotation curves.", t: "Stars at galaxy edges orbit too fast for visible mass alone (Rubin, Ford & Thonnard 1980)." },
-                    { h: "Gravitational lensing.", t: "Light bends around more mass than we can see; the Bullet Cluster separates mass from hot gas (Clowe et al. 2006)." },
+                    { h: "Rotation curves.", t: <>Stars at galaxy edges orbit too fast for visible mass alone <Cite id="rubin1980" />.</> },
+                    { h: "Gravitational lensing.", t: <>Light bends around more mass than we can see; the Bullet Cluster separates mass from hot gas <Cite id="clowe2006" />.</> },
                     { h: "Structure growth.", t: "Without dark matter, the cosmic web could not have grown from ~10⁻⁵ CMB ripples in ≈13.8 billion years." },
                   ]}
                 />
@@ -263,6 +263,11 @@ export function S08({ index }: SectionProps) {
                 <li key={f} className="flex gap-3 text-[12.5px] leading-relaxed text-ink/70"><span className="mt-[9px] h-px w-4 shrink-0 bg-cyan/70" />{f}</li>
               ))}
             </ul>
+            <div className="mt-2.5 flex flex-wrap items-center gap-1">
+              {giant === "bootes" && <Cite id="kirshner1981" />}
+              {giant === "eridanus" && <><Cite id="szapudi2015" /><Cite id="kovacs2022" /><Cite id="mackenzie2017" /></>}
+              {giant === "kbc" && <><Cite id="keenan2013" /><Cite id="kenworthy2019" /></>}
+            </div>
           </Reveal>
           <Reveal active={active} delay={0.85} className="opt">
             <div className="glass p-3">
@@ -349,8 +354,11 @@ export function S09({ index }: SectionProps) {
                 A void is <b>not a hole in spacetime</b>. Space is smooth and continuous there; the region is simply under-dense in matter. Nothing is torn, missing or “outside the universe”.
               </Callout>
             </Reveal>
-            <Reveal active={active} delay={0.8} className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink/45">
-              Highlighting: <span className="text-cyan">{focus === "all" ? "all layers" : PARTS.find((p) => p.key === focus)?.title}</span>
+            <Reveal active={active} delay={0.8} className="flex flex-wrap items-center gap-2 font-mono text-[10px] uppercase tracking-[0.14em] text-ink/45">
+              <span>Highlighting: <span className="text-cyan">{focus === "all" ? "all layers" : PARTS.find((p) => p.key === focus)?.title}</span></span>
+              <Cite id="kreckel2012" />
+              <Cite id="rojas2004" />
+              <Cite id="planck2018" />
             </Reveal>
           </div>
           <div className="space-y-3">

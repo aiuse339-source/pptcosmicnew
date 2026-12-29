@@ -163,28 +163,65 @@ precision highp float;
 uniform float uTime; uniform float uInner; uniform float uOuter;
 uniform float uBoost; uniform float uOpacity; uniform float uSpeed;
 varying vec2 vUv;
-float h(float n){ return fract(sin(n) * 43758.5453); }
-float n1(float x){ float i = floor(x), f = fract(x); f = f*f*(3.-2.*f); return mix(h(i), h(i+1.), f); }
+
+float hash21(vec2 p){
+  p = fract(p * vec2(123.34, 456.21));
+  p += dot(p, p + 45.32);
+  return fract(p.x * p.y);
+}
+float vnoise(vec2 p){
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  float a = hash21(i);
+  float b = hash21(i + vec2(1.0, 0.0));
+  float c = hash21(i + vec2(0.0, 1.0));
+  float d = hash21(i + vec2(1.0, 1.0));
+  return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+}
+float fbm(vec2 p){
+  float v = 0.0;
+  float amp = 0.5;
+  for(int i = 0; i < 4; i++){
+    v += amp * vnoise(p);
+    p *= 2.05;
+    amp *= 0.5;
+  }
+  return v;
+}
+
 void main(){
   float t = clamp(vUv.y, 0.0, 1.0);
-  float ang = vUv.x * 6.2831853 + uTime * uSpeed;
-  // Relativistic temperature gradient: inner white-gold plasma → amber → deep crimson-rust
-  vec3 hot  = vec3(1.0, 0.96, 0.90);
-  vec3 mid  = vec3(1.0, 0.69, 0.30);
-  vec3 cold = vec3(0.76, 0.22, 0.06);
-  vec3 col = mix(hot, mix(mid, cold, smoothstep(0.42, 1.0, t)), smoothstep(0.0, 0.58, t));
-  // Differential Keplerian-like shearing turbulence
-  float shear = ang * 5.0 + t * 24.0 + uTime * 1.4;
-  float turb = 0.58 + 0.42 * n1(shear);
-  turb *= 0.72 + 0.28 * n1(ang * 13.0 - t * 38.0);
-  // Subtle relativistic Doppler brightening on approaching side
-  float doppler = pow(0.62 + 0.52 * sin(vUv.x * 6.2831853), 1.4);
-  float radial = pow(uInner / max(t, 0.025), 1.32);
-  float edge = smoothstep(0.0, 0.06, t) * (1.0 - smoothstep(0.70, 1.0, t));
-  float a = clamp(radial * edge * turb * doppler * uBoost * uOpacity, 0.0, 2.2);
-  // Slight blue-white shift on the brighter approaching edge
-  col = mix(col, vec3(1.0, 0.96, 0.98), clamp((doppler - 1.0) * 0.45, 0.0, 0.35));
-  gl_FragColor = vec4(col * a, a);
+  // Differential Keplerian shear: inner plasma orbits noticeably faster than outer plasma
+  float omega = uSpeed / pow(max(t + 0.14, 0.14), 0.72);
+  float ang = vUv.x * 6.2831853 + uTime * omega;
+  // Multi-octave swirling plasma filaments mapped periodically in angle
+  vec2 flow1 = vec2(cos(ang) * 2.4, sin(ang) * 2.4) + vec2(t * 7.5, -uTime * 0.25);
+  vec2 flow2 = vec2(cos(ang * 2.0 + t * 14.0) * 1.4, sin(ang * 2.0 + t * 14.0) * 1.4);
+  float fil = fbm(flow1 * vec2(1.6, 2.2) + flow2 * 0.65);
+  float streaks = 0.55 + 0.45 * sin(ang * 6.0 + t * 32.0 + fil * 6.5);
+  float turb = mix(0.45, 1.25, fil) * streaks;
+
+  // Blackbody-inspired radial temperature gradient: blue-white ISCO → gold → amber → deep crimson
+  vec3 isco = vec3(0.95, 0.97, 1.0);
+  vec3 hot  = vec3(1.0, 0.91, 0.72);
+  vec3 mid  = vec3(1.0, 0.60, 0.22);
+  vec3 cold = vec3(0.58, 0.14, 0.04);
+  vec3 col = mix(isco, hot, smoothstep(0.0, 0.16, t));
+  col = mix(col, mid, smoothstep(0.16, 0.54, t));
+  col = mix(col, cold, smoothstep(0.54, 1.0, t));
+
+  // Relativistic Doppler beaming (approaching side noticeably brighter & slightly bluer)
+  float betaDot = sin(vUv.x * 6.2831853);
+  float doppler = pow(clamp(0.72 + 0.46 * betaDot, 0.28, 1.35), 2.1);
+  col = mix(col, vec3(0.92, 0.96, 1.0), clamp((doppler - 1.0) * 0.42, 0.0, 0.32));
+
+  float radial = pow(max(uInner / max(t + 0.045, 0.045), 0.0), 1.18) * 0.055;
+  float innerCut = smoothstep(0.0, 0.055, t);
+  float outerCut = 1.0 - smoothstep(0.62, 1.0, t);
+  float band = 0.7 + 0.3 * sin(t * 22.0 + fil * 3.2);
+  float a = clamp((radial + 0.48 * innerCut * (1.0 - t)) * innerCut * outerCut * turb * band * doppler * uBoost * uOpacity, 0.0, 2.0);
+  gl_FragColor = vec4(col * a * 1.15, a);
 }`;
 
 export function AccretionDisk({ inner, outer, opacity = 1, boost = 1, speed = 0.5, tilt = Math.PI / 2.35 }: { inner: number; outer: number; opacity?: number; boost?: number; speed?: number; tilt?: number }) {
@@ -237,13 +274,21 @@ export function LensedArch({ rs, opacity = 1, boost = 1 }: { rs: number; opacity
         fragmentShader: `
           precision highp float;
           uniform float uOp;
+          uniform float uTime;
           varying vec2 vUv;
+          float h1(float n){ return fract(sin(n) * 43758.5453); }
+          float n1(float x){ float i = floor(x), f = fract(x); f = f*f*(3.0-2.0*f); return mix(h1(i), h1(i+1.0), f); }
           void main() {
             float r = vUv.y;
-            float env = smoothstep(0.0, 0.14, r) * (1.0 - smoothstep(0.28, 1.0, r));
+            float env = smoothstep(0.0, 0.14, r) * (1.0 - smoothstep(0.26, 1.0, r));
             float az = sin(vUv.x * 3.14159265);
-            vec3 col = mix(vec3(1.0, 0.92, 0.78), vec3(0.95, 0.48, 0.15), r);
-            float a = env * (0.35 + 0.65 * az) * uOp;
+            // Animated plasma striations across the lensed far-side image
+            float flow = n1(vUv.x * 16.0 - uTime * 1.15 + r * 6.0) * 0.55 + n1(vUv.x * 32.0 - uTime * 1.9) * 0.45;
+            float band = 0.65 + 0.35 * sin(r * 18.0 + flow * 3.5);
+            // Slight asymmetric brightness matching Doppler beaming
+            float beam = 0.72 + 0.38 * smoothstep(0.0, 1.0, vUv.x);
+            vec3 col = mix(vec3(1.0, 0.93, 0.80), vec3(0.95, 0.45, 0.12), r);
+            float a = env * (0.28 + 0.72 * az) * (0.62 + 0.55 * flow) * band * beam * uOp;
             gl_FragColor = vec4(col * a, a);
           }
         `,
@@ -251,7 +296,7 @@ export function LensedArch({ rs, opacity = 1, boost = 1 }: { rs: number; opacity
         depthWrite: false,
         side: THREE.DoubleSide,
         blending: THREE.AdditiveBlending,
-        uniforms: { uOp: { value: 0.7 } },
+        uniforms: { uOp: { value: 0.7 }, uTime: { value: 0 } },
       }),
     []
   );
@@ -263,8 +308,9 @@ export function LensedArch({ rs, opacity = 1, boost = 1 }: { rs: number; opacity
     },
     [topGeo, botGeo, mat]
   );
-  useFrame(() => {
-    mat.uniforms.uOp.value = Math.min(1, 0.62 * opacity * boost);
+  useFrame(({ clock }) => {
+    mat.uniforms.uOp.value = Math.min(1, 0.7 * opacity * boost);
+    mat.uniforms.uTime.value = clock.elapsedTime;
     if (grp.current) grp.current.quaternion.copy(camera.quaternion);
   });
   return (
@@ -288,16 +334,32 @@ export function Shadow({ rs, opacity = 1 }: { rs: number; opacity?: number }) {
 export function PhotonRing({ rs, opacity = 1, boost = 1 }: { rs: number; opacity?: number; boost?: number }) {
   const self = useRef<THREE.Mesh>(null);
   const { camera } = useThree();
-  const geo = useMemo(() => new THREE.RingGeometry(rs * 2.48, rs * 2.86, 96), [rs]);
+  const geo = useMemo(() => new THREE.RingGeometry(rs * 2.42, rs * 3.25, 128, 2), [rs]);
   const mat = useMemo(
     () =>
-      new THREE.MeshBasicMaterial({
-        color: new THREE.Color(1.0, 0.87, 0.66),
+      new THREE.ShaderMaterial({
+        vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+        fragmentShader: `
+          precision highp float;
+          uniform float uOp;
+          varying vec2 vUv;
+          void main() {
+            float r = vUv.y;
+            // Razor-sharp critical photon ring + soft exponential halo
+            float sharp = exp(-pow((r - 0.16) / 0.055, 2.0));
+            float halo = exp(-pow((r - 0.22) / 0.28, 2.0)) * 0.35;
+            // Slight relativistic asymmetry around the ring
+            float asym = 0.8 + 0.35 * sin(vUv.x * 6.2831853 + 0.4);
+            vec3 col = mix(vec3(1.0, 0.94, 0.82), vec3(1.0, 0.66, 0.30), smoothstep(0.08, 0.72, r));
+            float a = clamp((sharp + halo) * asym * uOp, 0.0, 1.6);
+            gl_FragColor = vec4(col * a, a);
+          }
+        `,
         transparent: true,
-        opacity: 0.92,
         side: THREE.DoubleSide,
         blending: THREE.AdditiveBlending,
         depthWrite: false,
+        uniforms: { uOp: { value: 0.95 } },
       }),
     []
   );
@@ -309,7 +371,7 @@ export function PhotonRing({ rs, opacity = 1, boost = 1 }: { rs: number; opacity
     [geo, mat]
   );
   useFrame(() => {
-    mat.opacity = Math.min(1, 0.92 * opacity * boost);
+    mat.uniforms.uOp.value = Math.min(1.2, 0.95 * opacity * boost);
     if (self.current) self.current.quaternion.copy(camera.quaternion);
   });
   return <mesh ref={self} geometry={geo} material={mat} raycast={() => null} />;
@@ -320,19 +382,34 @@ export function Jets({ rs, on, opacity = 1 }: { rs: number; on: boolean; opacity
   const mat = useMemo(
     () =>
       new THREE.ShaderMaterial({
-        vertexShader: `varying float vY; void main(){ vY = position.y; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
-        fragmentShader: `uniform float uOp; varying float vY; void main(){ float f = 1.0 - smoothstep(0.0, 1.0, abs(vY)); gl_FragColor = vec4(vec3(0.55,0.75,1.0) * f * uOp, f * uOp * 0.7); }`,
+        vertexShader: `varying float vY; varying vec2 vUv; void main(){ vY = position.y; vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
+        fragmentShader: `
+          precision highp float;
+          uniform float uOp;
+          uniform float uTime;
+          varying float vY;
+          varying vec2 vUv;
+          void main(){
+            float h = abs(vY) / 17.0;
+            float fade = (1.0 - smoothstep(0.0, 1.0, h)) * smoothstep(0.0, 0.08, h);
+            float helix = 0.55 + 0.45 * sin(vUv.x * 18.8495 - h * 14.0 + uTime * 2.8);
+            vec3 col = mix(vec3(0.75, 0.88, 1.0), vec3(0.45, 0.55, 1.0), h);
+            float a = fade * helix * uOp;
+            gl_FragColor = vec4(col * a * 1.15, a * 0.72);
+          }
+        `,
         transparent: true,
         depthWrite: false,
         side: THREE.DoubleSide,
         blending: THREE.AdditiveBlending,
-        uniforms: { uOp: { value: 0.5 } },
+        uniforms: { uOp: { value: 0.5 }, uTime: { value: 0 } },
       }),
     []
   );
   useEffect(() => () => mat.dispose(), [mat]);
-  useFrame((_, dt) => {
-    mat.uniforms.uOp.value += ((on ? 0.55 : 0) * opacity - (mat.uniforms.uOp.value as number)) * Math.min(1, dt * 3);
+  useFrame(({ clock }, dt) => {
+    mat.uniforms.uTime.value = clock.elapsedTime;
+    mat.uniforms.uOp.value += ((on ? 0.65 : 0) * opacity - (mat.uniforms.uOp.value as number)) * Math.min(1, dt * 3);
   });
   if (!on) return null;
   const L = rs * 34;

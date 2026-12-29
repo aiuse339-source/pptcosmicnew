@@ -276,14 +276,14 @@ export function S19({ index }: SectionProps) {
       <div className="pointer-events-none absolute inset-x-0 top-[46%] flex -translate-y-1/2 flex-col items-center px-6 text-center">
         <AnimatePresence>
           {phase >= 1 && (
-            <motion.p key="q1" initial={{ opacity: 0, y: 18, filter: "blur(10px)" }} animate={{ opacity: phase === 2 ? 0.7 : 1, y: 0, filter: "blur(0px)" }} transition={{ duration: 2.2, ease: [0.2, 0.8, 0.2, 1] }} className="display max-w-[900px] text-[clamp(16px,2.3vw,34px)] !font-normal !leading-[1.28] text-ink">
-                From the places where gravity traps light... to the enormous regions where galaxies are scarce...
-              </motion.p>
+            <motion.p key="q1" initial={{ opacity: 0, y: 18, filter: "blur(10px)" }} animate={{ opacity: phase === 2 ? 0.72 : 1, y: 0, filter: "blur(0px)" }} transition={{ duration: 2.2, ease: [0.2, 0.8, 0.2, 1] }} className="display max-w-[920px] text-[clamp(16px,2.1vw,30px)] !font-normal !leading-[1.32] text-ink">
+              We have explored the darkest extremes of the universe.
+            </motion.p>
           )}
           {phase === 2 && (
-            <motion.p key="q2" initial={{ opacity: 0, scale: 0.94, filter: "blur(14px)" }} animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }} transition={{ duration: 2.8, ease: [0.2, 0.8, 0.2, 1] }} className="display text-gradient mt-6 text-[clamp(26px,4.6vw,74px)] !leading-[1.05]">
-                the universe is far stranger than we once imagined.
-              </motion.p>
+            <motion.p key="q2" initial={{ opacity: 0, scale: 0.95, filter: "blur(14px)" }} animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }} transition={{ duration: 2.8, ease: [0.2, 0.8, 0.2, 1] }} className="display text-gradient mt-5 max-w-[980px] text-[clamp(22px,3.6vw,54px)] !leading-[1.12]">
+              Yet the greatest mystery may not be what exists in the darkness, but how much of the universe we have yet to understand.
+            </motion.p>
           )}
         </AnimatePresence>
       </div>

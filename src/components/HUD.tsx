@@ -271,6 +271,8 @@ export default function HUD() {
               <span>previous / next section</span>
               <span className="text-cyan">P</span>
               <span>toggle presentation mode</span>
+              <span className="text-cyan">F · M</span>
+              <span>toggle fullscreen · mute audio</span>
               <span className="text-cyan">Space</span>
               <span>pause/play (present) · next section</span>
               <span className="text-cyan">Esc</span>

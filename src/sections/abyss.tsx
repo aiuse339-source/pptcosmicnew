@@ -1,8 +1,8 @@
-import { useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { settings, useActive, useSectionState } from "@/state/store";
 import { Bullets, Callout, Head, Page, P, type SectionProps } from "./shell";
-import { Cite, Icon, MagButton, Panel, Reveal, Slider, SourceNote, Stat, Tag, Term } from "@/components/ui";
+import { Cite, Icon, MagButton, Panel, Reveal, Segmented, Slider, SourceNote, Stat, Tag, Term } from "@/components/ui";
 import { SceneBox } from "@/scenes/SceneBox";
 import { OrbitRig, useOrbit } from "@/scenes/orbit";
 import { useCanvasLoop } from "@/lib/hooks";
@@ -10,6 +10,8 @@ import { clamp, lerp, mulberry32, smooth } from "@/lib/rng";
 import { MassChart, HawkingChart } from "@/charts/charts";
 import { BlackHole, PhotonPaths, makeStarTexture, rsKm, useScreenAnchor, BHLabel } from "@/scenes/blackhole";
 import { cn } from "@/utils/cn";
+
+const SpacetimeWell = lazy(() => import("@/scenes/SpacetimeWell"));
 
 /* ================================================================== shared 3D hole */
 function BHGroup({ rs = 1, jet = false, diskBoost = 1, showPaths = false, labels = false }: { rs?: number; jet?: boolean; diskBoost?: number; showPaths?: boolean; labels?: boolean }) {
@@ -450,6 +452,9 @@ export function S14({ index }: SectionProps) {
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
   }, [active, reduced, globalPaused]); // eslint-disable-line react-hooks/exhaustive-deps
+  const [tab, setTab] = useState<"clocks" | "well">("clocks");
+  const [mass, setMass] = useState(1.2);
+  const { state: orbit, ref: wellRef } = useOrbit({ dist: 24, goalDist: 24, minDist: 13, maxDist: 42, auto: 0.08, pitch: 0.48, yaw: 0.65 });
   const gamma = 1 / Math.sqrt(Math.max(1e-6, 1 - 1 / x));
   const tickLocal = Math.max(0.02, 1 / gamma);
   return (
@@ -458,7 +463,7 @@ export function S14({ index }: SectionProps) {
         <div className="space-y-4">
           <Head index={index} active={active} title="Near the Event Horizon" />
           <P active={active} delay={0.45}>
-            Close to a black hole, <strong>time runs slower relative to a distant observer</strong>. The clock of someone hovering near the horizon ticks at 1/γ of yours, where γ = 1/√(1 − Rs/r). At the horizon itself, γ diverges — their clock appears to stop.
+            Close to a black hole, <strong>time runs slower relative to a distant observer</strong>. The clock of someone hovering near the horizon ticks at 1/γ of yours, where γ = 1/√(1 − Rₛ/r). At the horizon itself, γ diverges — their clock appears to stop.
           </P>
           <Bullets
             active={active}
@@ -474,41 +479,66 @@ export function S14({ index }: SectionProps) {
           </Callout>
         </div>
         <Reveal active={active} delay={0.3} y={40} className="flex flex-col gap-3">
-          <Panel className="p-5">
-            <div className="flex items-baseline justify-between">
-              <span className="mono-label">Hovering at r = <span className="text-ink">{x.toFixed(2)}</span> Rs</span>
-              <span className="font-mono text-[11px] text-ink/60">Rs = 2GM/c²</span>
-            </div>
-            <div className="mt-4 grid grid-cols-2 gap-5 sm:grid-cols-3">
-              <Stat active={active} value={gamma} decimals={gamma > 100 ? 0 : 2} suffix="×" label="time-dilation factor γ" note="t_distant = γ · t_local" />
-              <Stat active={active} value={1 / gamma} decimals={1 / gamma > 0.01 ? 3 : 6} suffix="×" label="local clock rate" />
-              <Stat active={active} value={(1 - 1 / x) * 100} decimals={1} suffix="%" label="gravity-well depth (1 − Rs/r)" />
-            </div>
-            <div className="mt-4">
-              <Slider label="Distance from the centre" value={x} min={1.01} max={40} step={0.01} onChange={setX} display={`${x.toFixed(2)} Rs`} color="#FFB27A" />
-            </div>
-            <div className="mt-5 grid gap-4 sm:grid-cols-2">
-              {[
-                { t: "Distant observer", rate: 1, c: "#83E8FF" },
-                { t: "Hovering observer", rate: tickLocal, c: "#FFB27A" },
-              ].map((o) => (
-                <div key={o.t} className="rounded-xl border border-white/10 bg-void/40 p-3">
-                  <div className="flex items-center justify-between">
-                    <span className="font-mono text-[10px] uppercase tracking-[0.12em]" style={{ color: o.c }}>{o.t}</span>
-                    <span className="font-mono text-[10px] text-ink/50">{o.rate.toFixed(o.rate > 0.01 ? 2 : 5)} ticks/s</span>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <Segmented value={tab} onChange={setTab} options={[{ value: "clocks", label: "Time dilation clocks" }, { value: "well", label: "Spacetime curvature" }]} />
+            <Tag kind="illustrative">{tab === "well" ? "Explanatory analogy · not literal fabric" : "dτ/dt = √(1 − Rₛ/r)"}</Tag>
+          </div>
+          {tab === "clocks" ? (
+            <Panel className="p-5">
+              <div className="flex items-baseline justify-between">
+                <span className="mono-label">Hovering at r = <span className="text-ink">{x.toFixed(2)}</span> Rₛ</span>
+                <span className="font-mono text-[11px] text-ink/60">Rₛ = 2GM/c²</span>
+              </div>
+              <div className="mt-4 grid grid-cols-2 gap-5 sm:grid-cols-3">
+                <Stat active={active} value={gamma} decimals={gamma > 100 ? 0 : 2} suffix="×" label="time-dilation factor γ" note="t_distant = γ · t_local" />
+                <Stat active={active} value={1 / gamma} decimals={1 / gamma > 0.01 ? 3 : 6} suffix="×" label="local clock rate" />
+                <Stat active={active} value={(1 - 1 / x) * 100} decimals={1} suffix="%" label="gravity-well depth (1 − Rₛ/r)" />
+              </div>
+              <div className="mt-4">
+                <Slider label="Distance from the centre" value={x} min={1.01} max={40} step={0.01} onChange={setX} display={`${x.toFixed(2)} Rₛ`} color="#FFB27A" />
+              </div>
+              <div className="mt-5 grid gap-4 sm:grid-cols-2">
+                {[
+                  { t: "Distant observer", rate: 1, c: "#83E8FF" },
+                  { t: "Hovering observer", rate: tickLocal, c: "#FFB27A" },
+                ].map((o) => (
+                  <div key={o.t} className="rounded-xl border border-white/10 bg-void/40 p-3">
+                    <div className="flex items-center justify-between">
+                      <span className="font-mono text-[10px] uppercase tracking-[0.12em]" style={{ color: o.c }}>{o.t}</span>
+                      <span className="font-mono text-[10px] text-ink/50">{o.rate.toFixed(o.rate > 0.01 ? 2 : 5)} ticks/s</span>
+                    </div>
+                    <div className="mt-2 flex h-6 items-end gap-[3px]">
+                      {Array.from({ length: 26 }).map((_, i) => {
+                        const phase = ((i / 26) * Math.PI * 2) % (Math.PI * 2);
+                        const on = (clock * o.rate * 2.4 + phase) % (Math.PI * 2) < Math.PI;
+                        return <span key={i} className="h-full flex-1 rounded-sm transition-colors duration-150" style={{ background: on ? o.c : "rgba(255,255,255,0.09)", opacity: on ? 0.92 : 1 }} />;
+                      })}
+                    </div>
                   </div>
-                  <div className="mt-2 flex h-6 items-end gap-[3px]">
-                    {Array.from({ length: 26 }).map((_, i) => {
-                      const phase = ((i / 26) * Math.PI * 2) % (Math.PI * 2);
-                      const on = (clock * o.rate * 2.4 + phase) % (Math.PI * 2) < Math.PI;
-                      return <span key={i} className="h-full flex-1 rounded-sm transition-colors duration-150" style={{ background: on ? o.c : "rgba(255,255,255,0.09)", opacity: on ? 0.92 : 1 }} />;
-                    })}
-                  </div>
+                ))}
+              </div>
+              <SourceNote className="mt-3">Schwarzschild time dilation: dτ/dt = √(1 − Rₛ/r). The two clocks above are illustrative animations of the ratio, not a simulation.</SourceNote>
+            </Panel>
+          ) : (
+            <div className="flex flex-col gap-3">
+              <div ref={wellRef} data-liquid="strong" className="relative h-[min(46svh,420px)] min-h-[280px] overflow-hidden rounded-2xl border hairline bg-gradient-to-b from-[#060916] to-void">
+                <SceneBox index={index} className="absolute inset-0" camera={{ fov: 46, position: [0, 12, 22] }} caption="2D fallback — enable 3D for the interactive curvature well.">
+                  <Suspense fallback={null}>
+                    <SpacetimeWell mass={mass} orbit={orbit} active={active} />
+                  </Suspense>
+                </SceneBox>
+                <div className="pointer-events-none absolute bottom-3 left-4 font-mono text-[9.5px] uppercase tracking-[0.14em] text-ink/45">
+                  Drag to orbit · orbital speed scales with √M
                 </div>
-              ))}
+              </div>
+              <div className="glass p-4" data-keep-focus>
+                <Slider label="Central mass scale (curvature depth)" value={mass} min={0.4} max={2.2} step={0.05} onChange={setMass} display={`${mass.toFixed(2)}×`} color="#FFB27A" />
+                <SourceNote className="mt-2">
+                  Explanatory analogy inspired by Flamm's paraboloid / gravitational potential: real spacetime is 4-dimensional curvature, not a physical rubber sheet <Cite id="schwarzschild1916" />.
+                </SourceNote>
+              </div>
             </div>
-            <SourceNote className="mt-3">Schwarzschild time dilation: dτ/dt = √(1 − Rs/r). The two clocks above are illustrative animations of the ratio, not a simulation.</SourceNote>
-          </Panel>
+          )}
         </Reveal>
       </div>
     </Page>
