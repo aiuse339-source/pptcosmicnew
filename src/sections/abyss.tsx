@@ -1,8 +1,9 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { settings, useActive, useSectionState } from "@/state/store";
-import { Bullets, Callout, Head, Page, P, type SectionProps } from "./shell";
-import { Cite, Icon, MagButton, Panel, Reveal, Segmented, Slider, SourceNote, Stat, Tag, Term } from "@/components/ui";
+import { Head, Page, P, type SectionProps } from "./shell";
+import { Cite, Icon, MagButton, Reveal, Segmented, Slider, SourceNote, Stat, Tag, Term } from "@/components/ui";
+import { DataStoryHeader, FullBleedSlide, TimelineRail } from "@/components/SlideLayouts";
 import { SceneBox } from "@/scenes/SceneBox";
 import { OrbitRig, useOrbit } from "@/scenes/orbit";
 import { useCanvasLoop } from "@/lib/hooks";
@@ -23,9 +24,9 @@ function BHGroup({ rs = 1, jet = false, diskBoost = 1, showPaths = false, labels
       <PhotonPaths rs={rs} show={showPaths} />
       {labels && (
         <>
-          <BHLabel position={[-6.4 * rs, 1.6 * rs, 0]}>Event horizon · r = Rs</BHLabel>
-          <BHLabel position={[6.2 * rs, 3.4 * rs, 0]} tone="cyan">Photon region · 1.5 Rs</BHLabel>
-          <BHLabel position={[0, -4.8 * rs, 0]}>Shadow · ≈2.6 Rs</BHLabel>
+          <BHLabel position={[-6.4 * rs, 1.6 * rs, 0]}>Event horizon · r = Rₛ</BHLabel>
+          <BHLabel position={[6.2 * rs, 3.4 * rs, 0]} tone="cyan">Photon region · 1.5 Rₛ</BHLabel>
+          <BHLabel position={[0, -4.8 * rs, 0]}>Shadow · ≈2.6 Rₛ</BHLabel>
           <BHLabel position={[9.6 * rs, -2.6 * rs, 0]} tone="amber">Accretion disk</BHLabel>
           {jet && <BHLabel position={[0, 11 * rs, 0]} tone="violet">Relativistic jets</BHLabel>}
         </>
@@ -38,7 +39,7 @@ function BHGroup({ rs = 1, jet = false, diskBoost = 1, showPaths = false, labels
 function BH2D({ caption }: { caption?: string }) {
   const ref = useCanvasLoop(({ ctx, w, h, t }) => {
     ctx.clearRect(0, 0, w, h);
-    ctx.fillStyle = "#000005";
+    ctx.fillStyle = "#020307";
     ctx.fillRect(0, 0, w, h);
     const cx = w / 2;
     const cy = h * 0.48;
@@ -67,7 +68,7 @@ function BH2D({ caption }: { caption?: string }) {
       ctx.stroke();
     }
     ctx.globalCompositeOperation = "source-over";
-    ctx.fillStyle = "#000005";
+    ctx.fillStyle = "#020307";
     ctx.beginPath();
     ctx.arc(cx, cy, R, 0, 7);
     ctx.fill();
@@ -76,7 +77,7 @@ function BH2D({ caption }: { caption?: string }) {
     ctx.beginPath();
     ctx.arc(cx, cy, R * 1.05, 0, 7);
     ctx.stroke();
-    ctx.fillStyle = "rgba(245,247,255,0.55)";
+    ctx.fillStyle = "rgba(245,247,255,0.5)";
     ctx.font = "10px 'IBM Plex Mono', monospace";
     ctx.textAlign = "center";
     ctx.fillText("2D SCHEMATIC — ENABLE 3D FOR THE LENSED VIEW", w / 2, h - 16);
@@ -89,7 +90,11 @@ function BH2D({ caption }: { caption?: string }) {
   return <canvas ref={ref} className="absolute inset-0 h-full w-full" />;
 }
 
-/* ================================================================== 10 · What Is a Black Hole? (Full-bleed Hero Stage) */
+function OrbitRigInline({ state }: { state: ReturnType<typeof useOrbit>["state"] }) {
+  return <OrbitRig state={state} />;
+}
+
+/* ================================================================== 10 · What Is a Black Hole? (Layout A: Full-Bleed Cinematic Hero) */
 export function S10({ index }: SectionProps) {
   const active = useActive(index);
   const { state: orbit, ref } = useOrbit({ dist: 72, goalDist: 72, minDist: 14, maxDist: 90, auto: 0.045, pitch: 0.16, yaw: 0.85 });
@@ -104,84 +109,71 @@ export function S10({ index }: SectionProps) {
     }, 850);
     return () => clearTimeout(id);
   }, [active, orbit]);
+
   return (
-    <div ref={ref} data-liquid="strong" className="relative min-h-[100svh] w-full overflow-hidden bg-[#020307]">
-      {/* Full-bleed black hole stage */}
-      <SceneBox
-        index={index}
-        className="absolute inset-0"
-        camera={{ fov: 44, position: [0, 0, 72] }}
-        fallback={<BH2D caption="Black hole · Schwarzschild" />}
-      >
-        <OrbitRigInline state={orbit} />
-        <BHGroup rs={1} diskBoost={1.12} />
-      </SceneBox>
-
-      {/* Subtle directional scrim for crisp editorial legibility */}
-      <div
-        className="pointer-events-none absolute inset-0"
-        style={{
-          background:
-            "linear-gradient(90deg, rgba(2,3,7,0.88) 0%, rgba(2,3,7,0.62) 34%, rgba(2,3,7,0.08) 64%, transparent 100%), linear-gradient(180deg, rgba(2,3,7,0.5) 0%, transparent 18%, transparent 78%, rgba(2,3,7,0.72) 100%)",
-        }}
-      />
-
-      {/* Minimalist floating editorial column */}
-      <div className="pointer-events-none relative z-10 flex min-h-[100svh] w-full flex-col justify-between px-[5vw] pb-24 pt-24 md:pl-[max(7.5vw,76px)] md:pr-[6vw]">
-        <div className="pointer-events-auto max-w-[490px] space-y-5">
-          <Head index={index} active={active} title="What Is a Black Hole?" />
-          <P active={active} delay={0.4}>
-            A region of spacetime where gravity is so strong that <strong>nothing inside the event horizon can escape</strong> — not light, not signals, not matter. It is not a cosmic vacuum cleaner: at distance, it pulls exactly like a star of the same mass under <Term id="general-relativity">general relativity</Term>.
-          </P>
-          <Bullets
-            active={active}
-            delay={0.55}
-            items={[
-              { h: "Event horizon.", t: <>One-way boundary at Rₛ = 2GM/c² ≈ 2.95 km/M☉ <Cite id="schwarzschild1916" />.</> },
-              { h: "Extreme curvature.", t: "Mass packed inside its own Schwarzschild radius — the Sun compressed to ≈2.95 km across (Earth to ≈8.9 mm)." },
-              { h: "Not a tear in space.", t: "Spacetime is continuous everywhere; the horizon is a causal boundary, not a hole." },
-            ]}
-          />
-          <Reveal active={active} delay={0.85} className="pt-1">
-            <Tag kind="illustrative">Interactive 3D · Drag to orbit · Ctrl+scroll to zoom</Tag>
-          </Reveal>
+    <FullBleedSlide
+      scrim="left"
+      background={
+        <div ref={ref} data-liquid="strong" className="relative h-full w-full bg-[#020307]">
+          <SceneBox
+            index={index}
+            className="absolute inset-0"
+            camera={{ fov: 44, position: [0, 0, 72] }}
+            fallback={<BH2D caption="Black hole · Schwarzschild" />}
+          >
+            <OrbitRigInline state={orbit} />
+            <BHGroup rs={1} diskBoost={1.12} />
+          </SceneBox>
         </div>
-
-        <Reveal active={active} delay={0.7} className="pointer-events-auto flex flex-wrap items-end justify-between gap-6 border-t hairline pt-5">
-          <div className="grid grid-cols-3 gap-6 sm:gap-10">
-            <Stat active={active} value={2.95} decimals={2} suffix=" km" label="Rₛ of 1 M☉" />
-            <Stat active={active} value={8.9} decimals={1} suffix=" mm" label="Rₛ of Earth" />
-            <Stat active={active} value={21.2} decimals={1} suffix=" M☉" label="Cygnus X-1" note="Miller-Jones+ 2021" />
-          </div>
-          <div className="hidden max-w-[320px] text-right font-mono text-[9.5px] leading-relaxed text-ink/48 lg:block">
-            Lensed starfield &amp; Doppler-beamed disk schematic <Cite id="cygx1" />
+      }
+    >
+      <div className="pointer-events-auto max-w-[490px] space-y-5">
+        <Head index={index} active={active} title="What Is a Black Hole?" />
+        <P active={active} delay={0.35}>
+          A region of spacetime where gravity is so strong that <strong>nothing inside the event horizon can escape</strong> — not light, not signals, not matter. At distance, it pulls identically to a star of the same mass under <Term id="general-relativity">general relativity</Term>.
+        </P>
+        <Reveal active={active} delay={0.55} className="border-l-2 border-amber/65 pl-4">
+          <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-amber">Schwarzschild Radius</div>
+          <div className="display mt-1 text-[clamp(24px,2.8vw,38px)] text-ink">Rₛ = 2GM / c²</div>
+          <div className="mt-1 text-[12px] text-ink/55">
+            One-way causal boundary, not a physical tear in space <Cite id="schwarzschild1916" />.
           </div>
         </Reveal>
+        <Reveal active={active} delay={0.75}>
+          <Tag kind="illustrative">Interactive 3D · Drag to orbit · Ctrl+scroll to zoom</Tag>
+        </Reveal>
       </div>
-    </div>
+
+      <Reveal active={active} delay={0.65} className="pointer-events-auto flex flex-wrap items-end justify-between gap-6 border-t hairline pt-4">
+        <div className="grid grid-cols-3 gap-6 sm:gap-12">
+          <Stat active={active} value={2.95} decimals={2} suffix=" km" label="Rₛ of 1 M☉" />
+          <Stat active={active} value={8.9} decimals={1} suffix=" mm" label="Rₛ of Earth" />
+          <Stat active={active} value={21.2} decimals={1} suffix=" M☉" label="Cygnus X-1" note="Miller-Jones+ 2021" />
+        </div>
+        <div className="hidden max-w-[300px] text-right font-mono text-[9.5px] leading-relaxed text-ink/48 lg:block">
+          Lensed starfield &amp; Doppler-beamed disk schematic <Cite id="cygx1" />
+        </div>
+      </Reveal>
+    </FullBleedSlide>
   );
 }
 
-function OrbitRigInline({ state }: { state: ReturnType<typeof useOrbit>["state"] }) {
-  return <OrbitRig state={state} />;
-}
-
-/* ================================================================== 11 · How Are Black Holes Born? */
+/* ================================================================== 11 · How Are Black Holes Born? (Layout H: Cinematic Scientific Timeline) */
 const BIRTH = [
-  { time: "millions of years", title: "Massive star", metric: "mass & history", body: "A massive star fuses hydrogen into helium, then carbon, neon, oxygen and silicon — building an onion of shells. There is no single universal mass threshold (such as 20–25 M☉): fate depends on initial mass, metallicity, stellar mass loss, core structure, binary interactions, and evolutionary history." },
-  { time: "minutes to days", title: "Fusion ends", metric: "iron core", body: "Fusion reaches iron-group elements, which release no net energy. Degeneracy pressure can no longer support the core against its own gravity." },
-  { time: "under one second", title: "Three outcomes", metric: "SN / fallback / direct", body: "The core implodes in milliseconds. Not every massive star explodes successfully: outcomes include a core-collapse supernova leaving a compact remnant, fallback black-hole formation when ejecta fall back, or direct (failed) collapse with little or no bright supernova." },
-  { time: "seconds later", title: "Black hole", metric: "remnant ≳ 2–3 M☉", body: "When the collapsing remnant exceeds the maximum neutron-star mass (~2–3 M☉, exact limit uncertain), gravity wins and an event horizon forms." },
-  { time: "millions of years", title: "Growth", metric: "accretion & mergers", body: "It can gain mass from a binary companion (like Cygnus X-1) or merge with other compact objects — emitting gravitational waves observed by LIGO/Virgo/KAGRA." },
-  { time: "billions of years", title: "Supermassive?", metric: "10⁵–10¹⁰ M☉", body: "Galactic-centre giants grew via a still-debated mix: heavy seeds from direct-collapse gas clouds, light seeds from Population III stars, rapid accretion, and galaxy mergers." },
+  { short: "Massive star", time: "millions of yr", title: "Massive star", metric: "mass & history", body: "Fuses hydrogen into heavier onion-like shells. No universal threshold (such as 20–25 M☉) applies: fate depends on mass, metallicity, wind loss, core structure, and binary history." },
+  { short: "Iron core", time: "minutes to days", title: "Fusion ends", metric: "iron core", body: "Iron-group fusion yields no net energy. Electron degeneracy pressure can no longer support the core against self-gravity." },
+  { short: "Implosion", time: "< 1 second", title: "Three possible outcomes", metric: "SN / fallback / direct", body: "Core implosion produces a successful supernova, fallback black-hole formation, or direct (failed) collapse with little bright explosion." },
+  { short: "Horizon", time: "seconds later", title: "Event horizon forms", metric: "remnant ≳ 2–3 M☉", body: "When the collapsing core exceeds the maximum neutron-star mass (~2–3 M☉, exact limit uncertain), gravity wins completely." },
+  { short: "Growth", time: "millions of yr", title: "Accretion & mergers", metric: "binary & GW", body: "Remnants grow by accreting from companion stars (Cygnus X-1) or merging with compact objects detected by LIGO/Virgo/KAGRA." },
+  { short: "Giants", time: "billions of yr", title: "Supermassive seeds?", metric: "10⁵–10¹⁰ M☉", body: "How galactic-centre giants grew so fast in the early universe (direct-collapse vs Pop III seeds + rapid accretion) remains actively studied." },
 ];
 
 function StarLifecycle({ stage }: { stage: number }) {
   const ref = useCanvasLoop(({ ctx, w, h, t }) => {
     ctx.clearRect(0, 0, w, h);
-    const cx = w / 2;
-    const cy = h / 2;
-    const base = Math.min(w, h) * 0.17;
+    const cx = w * 0.62;
+    const cy = h * 0.44;
+    const base = Math.min(w, h) * 0.22;
     ctx.globalCompositeOperation = "lighter";
     const drawStar = (r: number, c1: string, c2: string, a = 1) => {
       const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
@@ -196,65 +188,60 @@ function StarLifecycle({ stage }: { stage: number }) {
       ctx.globalAlpha = 1;
     };
     if (stage <= 1) {
-      const puls = 1 + Math.sin(t * 2) * 0.02;
-      drawStar(base * puls, "rgba(255,255,255,1)", stage === 1 ? "rgba(140,180,255,0.75)" : "rgba(255,220,150,0.8)");
+      const puls = 1 + Math.sin(t * 2) * 0.025;
+      drawStar(base * puls, "rgba(255,250,238,1)", stage === 1 ? "rgba(155,190,255,0.65)" : "rgba(232,176,109,0.72)");
       if (stage === 1) {
-        // onion shells
-        for (let i = 1; i <= 4; i++) {
-          ctx.strokeStyle = `rgba(255,${120 + i * 30},90,${0.35 / i})`;
+        for (let i = 1; i <= 5; i++) {
+          ctx.strokeStyle = `rgba(255,${120 + i * 26},90,${0.42 / i})`;
           ctx.lineWidth = 2;
           ctx.beginPath();
-          ctx.arc(cx, cy, (base * i) / 5, 0, 7);
+          ctx.arc(cx, cy, (base * i) / 5.5, 0, 7);
           ctx.stroke();
         }
       }
     } else if (stage === 2) {
-      drawStar(base * 0.9, "rgba(255,180,90,1)", "rgba(255,90,30,0.6)");
-      ctx.strokeStyle = "rgba(255,160,60,0.5)";
-      for (let i = 0; i < 14; i++) {
-        const a = (i / 14) * Math.PI * 2 + t;
+      drawStar(base * 0.88, "rgba(255,190,110,1)", "rgba(230,95,40,0.55)");
+      ctx.strokeStyle = "rgba(255,175,90,0.45)";
+      for (let i = 0; i < 18; i++) {
+        const a = (i / 18) * Math.PI * 2 + t * 0.6;
         ctx.beginPath();
-        ctx.moveTo(cx + Math.cos(a) * base * 0.7, cy + Math.sin(a) * base * 0.7);
-        ctx.lineTo(cx + Math.cos(a) * base * 1.2, cy + Math.sin(a) * base * 1.2);
+        ctx.moveTo(cx + Math.cos(a) * base * 0.65, cy + Math.sin(a) * base * 0.65);
+        ctx.lineTo(cx + Math.cos(a) * base * 1.25, cy + Math.sin(a) * base * 1.25);
         ctx.stroke();
       }
     } else if (stage === 3) {
-      const flash = 1 - Math.min(1, (t % 4) / 1.2);
-      drawStar(base * (1.4 + flash * 1.4), "rgba(255,255,255,1)", `rgba(190,215,255,${0.25 + flash * 0.6})`, 0.35 + flash * 0.65);
-      ctx.strokeStyle = `rgba(200,225,255,${flash * 0.5})`;
+      const flash = 1 - Math.min(1, (t % 4) / 1.4);
+      drawStar(base * (1.2 + flash * 1.5), "rgba(255,255,255,0.95)", `rgba(180,210,255,${0.2 + flash * 0.55})`, 0.35 + flash * 0.65);
+      ctx.strokeStyle = `rgba(220,232,255,${flash * 0.45})`;
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.arc(cx, cy, base * (1.5 + (1 - flash) * 3), 0, 7);
+      ctx.arc(cx, cy, base * (1.4 + (1 - flash) * 3.1), 0, 7);
       ctx.stroke();
     } else {
       const R = base * 0.42;
       ctx.globalCompositeOperation = "source-over";
-      ctx.fillStyle = "#000005";
+      ctx.fillStyle = "#020307";
       ctx.beginPath();
       ctx.arc(cx, cy, R, 0, 7);
       ctx.fill();
       ctx.globalCompositeOperation = "lighter";
-      const seg = 60;
+      const seg = 64;
       for (let i = 0; i < seg; i++) {
-        const a0 = (i / seg) * Math.PI * 2 + t * 0.6;
-        const beam = 1 + 1.1 * Math.sin(a0);
-        ctx.strokeStyle = `rgba(255,${175 - 30 * (i / seg)},95,${0.16 * beam})`;
-        ctx.lineWidth = R * 0.55;
+        const a0 = (i / seg) * Math.PI * 2 + t * 0.55;
+        const beam = 1 + 1.05 * Math.sin(a0);
+        ctx.strokeStyle = `rgba(255,${175 - 32 * (i / seg)},95,${0.16 * beam})`;
+        ctx.lineWidth = R * 0.58;
         ctx.beginPath();
-        ctx.arc(cx, cy, R * 2.1, a0, a0 + 0.09);
+        ctx.arc(cx, cy, R * 2.15, a0, a0 + 0.09);
         ctx.stroke();
       }
-      ctx.strokeStyle = "rgba(255,235,210,0.85)";
-      ctx.lineWidth = Math.max(1, R * 0.08);
+      ctx.strokeStyle = "rgba(255,236,210,0.9)";
+      ctx.lineWidth = Math.max(1.2, R * 0.08);
       ctx.beginPath();
       ctx.arc(cx, cy, R * 1.05, 0, 7);
       ctx.stroke();
     }
     ctx.globalCompositeOperation = "source-over";
-    ctx.fillStyle = "rgba(245,247,255,0.4)";
-    ctx.font = "9.5px 'IBM Plex Mono', monospace";
-    ctx.textAlign = "center";
-    ctx.fillText("SCHEMATIC — NOT TO SCALE", cx, h - 14);
   }, true);
   return <canvas ref={ref} className="absolute inset-0 h-full w-full" />;
 }
@@ -264,6 +251,7 @@ export function S11({ index }: SectionProps) {
   const globalPaused = settings.use((s) => s.paused);
   const [stage, setStage] = useState(0);
   const [auto, setAuto] = useState(true);
+
   useEffect(() => {
     if (!active) {
       setStage(0);
@@ -274,201 +262,234 @@ export function S11({ index }: SectionProps) {
     const id = setInterval(() => setStage((s) => Math.min(BIRTH.length - 1, s + 1)), 5200);
     return () => clearInterval(id);
   }, [active, auto, globalPaused]);
+
   const s = BIRTH[stage];
+
   return (
-    <Page>
-      <div className="grid items-center gap-7 lg:grid-cols-[minmax(320px,0.78fr)_1.22fr] lg:gap-10">
-        <div className="space-y-4">
-          <Head index={index} active={active} title="How Are Black Holes Born?" />
-          <P active={active} delay={0.45}>
-            Stellar-mass black holes form from the <Term id="core-collapse">core collapse</Term> of massive stars — through successful <strong>core-collapse supernovae</strong>, <strong>fallback collapse</strong>, or <strong>direct (failed) collapse</strong> without a bright explosion. No single initial mass cut-off applies to every star.
-          </P>
-          <Reveal active={active} delay={0.65}>
-            <Panel className="min-h-[176px] p-5">
-              <AnimatePresence mode="wait">
-                <motion.div key={stage} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.45 }}>
-                  <div className="flex items-center justify-between gap-3">
-                    <span className="mono-label !text-[9.5px]">Stage {stage + 1} / 6 · {s.time}</span>
-                    <Tag kind={stage >= 4 ? "model" : "observed"}>{s.metric}</Tag>
-                  </div>
-                  <div className="display mt-2 text-[26px] text-ink">{s.title}</div>
-                  <p className="mt-2 text-[13px] leading-relaxed text-ink/70">{s.body}</p>
-                </motion.div>
-              </AnimatePresence>
-            </Panel>
-          </Reveal>
-          <Reveal active={active} delay={0.85} className="opt">
-            <div className="rounded-xl border border-amber/35 bg-amber/[0.05] px-4 py-3 text-[12.5px] leading-relaxed text-ink/80">
-              <span className="mono-label mr-2 !text-amber">Still open</span>
-              Supermassive black holes (millions to billions of solar masses) appear when the Universe was under a billion years old. How their seeds formed is an active research question.
-            </div>
-          </Reveal>
+    <FullBleedSlide
+      scrim="left"
+      background={
+        <div className="relative h-full w-full bg-gradient-to-br from-[#08050a] via-[#020307] to-[#020307]">
+          <StarLifecycle stage={stage} />
         </div>
-        <Reveal active={active} delay={0.3} y={40} className="flex flex-col gap-3">
-          <div className="relative h-[min(42svh,400px)] min-h-[250px] overflow-hidden rounded-2xl border hairline bg-gradient-to-b from-[#0a0710] to-void">
-            <StarLifecycle stage={stage} />
-            <div className="absolute left-3 top-3"><Tag kind="illustrative">Stellar evolution · schematic</Tag></div>
-          </div>
-          <div className="glass flex items-center gap-3 !rounded-full px-3 py-2.5" data-keep-focus>
-            <MagButton variant="icon" title={auto ? "Pause timeline" : "Play timeline"} onClick={() => setAuto((a) => !a)} className="!h-8 !w-8 shrink-0">
-              <Icon name={auto ? "pause" : "play"} size={13} />
-            </MagButton>
-            <div className="relative flex flex-1 items-center justify-between px-2">
-              <div className="absolute left-2 right-2 top-1/2 h-px bg-white/15" />
-              <motion.div className="absolute left-2 top-1/2 h-px bg-amber" animate={{ width: `calc(${(stage / (BIRTH.length - 1)) * 100}% - 0px)` }} transition={{ type: "spring", stiffness: 80, damping: 18 }} style={{ maxWidth: "calc(100% - 16px)" }} />
-              {BIRTH.map((b, i) => (
-                <button key={b.title} title={b.title} aria-label={`Stage ${i + 1}: ${b.title}`} onClick={() => { setAuto(false); setStage(i); }} className="group relative z-10 flex flex-col items-center">
-                  <span className={cn("h-3.5 w-3.5 rounded-full border-2 transition-all duration-500", i <= stage ? "border-amber bg-amber shadow-[0_0_12px_#FFC16B]" : "border-white/30 bg-void group-hover:border-white/70", i === stage && "scale-125")} />
-                  <span className={cn("absolute top-5 hidden whitespace-nowrap font-mono text-[8.5px] uppercase tracking-[0.1em] transition-colors sm:block", i === stage ? "text-amber" : "text-ink/35 group-hover:text-ink/70")}>{b.title.split(" ")[0]}</span>
-                </button>
-              ))}
-            </div>
-          </div>
-          <SourceNote>Explodability varies non-monotonically with mass, metallicity, wind mass loss, core structure, and binary history <Cite id="sukhbold2016" />. The ~2–3 M☉ neutron-star maximum mass is constrained by observations and nuclear theory; supermassive seed origins remain debated.</SourceNote>
-        </Reveal>
+      }
+    >
+      <div className="pointer-events-auto flex flex-wrap items-start justify-between gap-4">
+        <Head index={index} active={active} title="How Are Black Holes Born?" size="md" />
+        <Tag kind="illustrative">Stellar evolution schematic · not to scale</Tag>
       </div>
-    </Page>
+
+      <div className="pointer-events-auto space-y-6">
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={stage}
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.38 }}
+            className="max-w-[540px] space-y-2.5"
+          >
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-amber">
+                Stage 0{stage + 1} / 06 · {s.time}
+              </span>
+              <Tag kind={stage >= 4 ? "model" : "observed"}>{s.metric}</Tag>
+            </div>
+            <div className="display text-[clamp(28px,3.6vw,52px)] text-ink">{s.title}</div>
+            <p className="text-[13.5px] leading-relaxed text-ink/76">{s.body}</p>
+          </motion.div>
+        </AnimatePresence>
+
+        <div className="space-y-2">
+          <TimelineRail
+            items={BIRTH.map((b) => ({ label: b.short, sub: b.time }))}
+            activeIndex={stage}
+            onSelect={(i) => {
+              setAuto(false);
+              setStage(i);
+            }}
+            accent="#e8b06d"
+            leftControl={
+              <MagButton variant="icon" title={auto ? "Pause timeline" : "Play timeline"} onClick={() => setAuto((a) => !a)} className="!h-9 !w-9 shrink-0">
+                <Icon name={auto ? "pause" : "play"} size={13} />
+              </MagButton>
+            }
+          />
+          <SourceNote>
+            Explodability varies non-monotonically with initial mass, metallicity, wind loss, core structure &amp; binary history <Cite id="sukhbold2016" />.
+          </SourceNote>
+        </div>
+      </div>
+    </FullBleedSlide>
   );
 }
 
-/* ================================================================== 12 · Anatomy */
+/* ================================================================== 12 · Anatomy / Event Horizon (Layout D/F: Immersive Exhibition Diagram) */
 const PART_LIST = [
-  { k: "horizon", label: "Event horizon", pos: [-6.4, 1.6, 0] as [number, number, number], desc: "The one-way boundary at r = Rₛ = 2GM/c² (≈2.95 km per solar mass). Inside it, every future path leads inward. It is not a physical surface — an observer crossing a supermassive hole's horizon would notice nothing special at the moment of crossing." },
-  { k: "disk", label: "Accretion disk", pos: [9.6, -2.6, 0] as [number, number, number], desc: "Gas spiralling inward, heated by friction to 10⁵–10⁷ K, radiating across the spectrum. The near side orbits toward us and appears brighter (Doppler beaming). Not every black hole has a visible disk — quiet, isolated holes show none." },
-  { k: "photon", label: "Photon region", pos: [6.2, 3.4, 0] as [number, number, number], desc: "Around r = 1.5 Rs, light can travel in unstable circular orbits. Photons that loop here once or twice form the bright ring just outside the shadow — the strongest lensed image of the disk." },
-  { k: "shadow", label: "Shadow", pos: [0, -4.8, 0] as [number, number, number], desc: "The dark silhouette of light-capture: √27 GM/c² ≈ 2.6 Rs for a non-spinning hole (≈2.3 Rs for a maximally spinning one). The Event Horizon Telescope imaged it in M87* (2019) and Sgr A* (2022)." },
-  { k: "jets", label: "Relativistic jets", pos: [0, 11, 0] as [number, number, number], desc: "Collimated outflows launched by magnetic fields near a spinning hole — seen in active galaxies (M87's jet spans thousands of light-years) and some X-ray binaries. Most black holes have no jets." },
+  { k: "horizon", label: "Event horizon", radius: "r = Rₛ", desc: "One-way causal boundary at Rₛ = 2GM/c² (≈2.95 km/M☉). Not a physical surface: every future path inside points inward." },
+  { k: "disk", label: "Accretion disk", radius: "r ≳ 3 Rₛ (ISCO)", desc: "Gas heated to 10⁵–10⁷ K spiralling inward. The approaching side brightens via relativistic Doppler beaming. Quiet holes lack a disk." },
+  { k: "photon", label: "Photon region", radius: "r = 1.5 Rₛ", desc: "Unstable circular light orbits. Photons looping here once or twice form the sharp bright ring just outside the shadow." },
+  { k: "shadow", label: "Black-hole shadow", radius: "≈ 2.6 Rₛ", desc: "Dark silhouette of light capture (√27 GM/c² non-spinning). Imaged by the Event Horizon Telescope in M87* (2019) and Sgr A* (2022)." },
+  { k: "jets", label: "Relativistic jets", radius: "polar axis", desc: "Collimated magnetic outflows launched near spinning black holes (e.g. M87). Most black holes show no jets." },
 ];
 
 export function S12({ index }: SectionProps) {
   const active = useActive(index);
   const [part, setPart] = useState<string>("horizon");
-  const { state: orbit, ref } = useOrbit({ dist: 34, goalDist: 34, minDist: 16, maxDist: 70, auto: 0.1, pitch: 0.14, yaw: 0.4 });
+  const { state: orbit, ref } = useOrbit({ dist: 33, goalDist: 33, minDist: 16, maxDist: 70, auto: 0.08, pitch: 0.14, yaw: 0.4 });
+  const current = PART_LIST.find((p) => p.k === part) ?? PART_LIST[0];
+
   return (
-    <Page>
-      <div className="grid items-center gap-7 lg:grid-cols-[1.36fr_minmax(310px,0.64fr)] lg:gap-10">
-        <Reveal active={active} delay={0.25} y={32} className="order-last h-[min(68svh,660px)] min-h-[380px] lg:order-first">
-          <div ref={ref} data-liquid="strong" className="relative h-full overflow-hidden rounded-lg border hairline bg-[#020307]">
-            <SceneBox index={index} className="absolute inset-0" camera={{ fov: 45, position: [0, 0, 34] }} fallback={<BH2D caption="Anatomy · 2D schematic" />}>
-              <OrbitRigInline state={orbit} />
-              <BHGroup rs={1} jet={part === "jets"} diskBoost={part === "disk" ? 1.5 : 1} showPaths={part === "photon"} labels />
-            </SceneBox>
-            <div className="absolute left-4 top-4"><Tag kind="model">Schwarzschild geometry · schematic</Tag></div>
-          </div>
-        </Reveal>
-        <div className="space-y-4">
+    <FullBleedSlide
+      scrim="bottom"
+      background={
+        <div ref={ref} data-liquid="strong" className="relative h-full w-full bg-[#020307]">
+          <SceneBox index={index} className="absolute inset-0" camera={{ fov: 45, position: [0, 0, 33] }} fallback={<BH2D caption="Anatomy · 2D schematic" />}>
+            <OrbitRigInline state={orbit} />
+            <BHGroup rs={1} jet={part === "jets"} diskBoost={part === "disk" ? 1.5 : 1} showPaths={part === "photon"} labels />
+          </SceneBox>
+        </div>
+      }
+    >
+      <div className="pointer-events-none flex flex-wrap items-start justify-between gap-4">
+        <div className="pointer-events-auto max-w-[460px]">
           <Head index={index} active={active} title="Anatomy of a Black Hole" size="md" />
-          <P active={active} delay={0.45}>
-            Select a component to isolate it on the model. <strong>Not every black hole looks like this</strong> — a quiet, isolated hole shows neither glowing disk nor jets.
-          </P>
-          <div className="divide-y divide-white/10 border-y hairline">
-            {PART_LIST.map((p, i) => {
-              const selected = part === p.k;
-              return (
-                <div key={p.k}>
-                  <button
-                    onClick={() => setPart(p.k)}
-                    aria-expanded={selected}
-                    className={cn(
-                      "flex w-full items-center justify-between py-2.5 text-left transition-colors",
-                      selected ? "text-amber" : "text-ink/68 hover:text-ink"
-                    )}
-                  >
-                    <span className="flex items-center gap-3">
-                      <span className="font-mono text-[10px] tabular-nums text-ink/38">0{i + 1}</span>
-                      <span className="font-mono text-[11px] uppercase tracking-[0.14em]">{p.label}</span>
-                    </span>
-                    <span className="font-mono text-[11px] text-ink/40">{selected ? "—" : "+"}</span>
-                  </button>
-                  <AnimatePresence initial={false}>
-                    {selected && (
-                      <motion.p
-                        initial={{ opacity: 0, height: 0 }}
-                        animate={{ opacity: 1, height: "auto" }}
-                        exit={{ opacity: 0, height: 0 }}
-                        transition={{ duration: 0.25 }}
-                        className="overflow-hidden pb-3 pl-7 text-[12.5px] leading-relaxed text-ink/72"
-                      >
-                        {p.desc}
-                      </motion.p>
-                    )}
-                  </AnimatePresence>
-                </div>
-              );
-            })}
+          <div className="mt-2 font-mono text-[10px] uppercase tracking-[0.16em] text-ink/48">
+            Not every black hole has a glowing disk or jets
           </div>
-          <SourceNote className="opt">Sizes are for a non-spinning Schwarzschild hole; a spinning (Kerr) hole's shadow is smaller and shifted. Radii in units of Rs = 2GM/c².</SourceNote>
+        </div>
+        <Tag kind="model">Schwarzschild geometry · drag to orbit</Tag>
+      </div>
+
+      {/* Horizontal Museum Selector Bar across bottom edge */}
+      <div className="pointer-events-auto space-y-3 border-t hairline bg-[#020307]/82 px-4 pt-3.5 pb-3">
+        <div className="flex flex-wrap items-baseline justify-between gap-4">
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={current.k}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -4 }}
+              transition={{ duration: 0.22 }}
+              className="flex flex-wrap items-baseline gap-x-4 gap-y-1 max-w-[820px]"
+            >
+              <span className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-amber">{current.label}</span>
+              <span className="font-mono text-[10px] text-ink/42">{current.radius}</span>
+              <span className="text-[12.5px] leading-relaxed text-ink/78">{current.desc}</span>
+            </motion.div>
+          </AnimatePresence>
+        </div>
+
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
+          {PART_LIST.map((p, i) => {
+            const sel = p.k === part;
+            return (
+              <button
+                key={p.k}
+                type="button"
+                onClick={() => setPart(p.k)}
+                aria-pressed={sel}
+                className={cn(
+                  "border-t pt-2 text-left transition-colors",
+                  sel ? "border-amber text-ink" : "border-white/15 text-ink/48 hover:border-white/40 hover:text-ink/82"
+                )}
+              >
+                <div className="font-mono text-[9px] tabular-nums opacity-60">0{i + 1} · {p.radius}</div>
+                <div className="mt-0.5 font-mono text-[10px] uppercase tracking-[0.12em]">{p.label}</div>
+              </button>
+            );
+          })}
         </div>
       </div>
-    </Page>
+    </FullBleedSlide>
   );
 }
 
-/* ================================================================== 13 · Gravitational Lensing */
+/* ================================================================== 13 · Gravitational Lensing (Layout A/F: Full-Screen Visual Demonstration) */
 export function S13({ index }: SectionProps) {
   const active = useActive(index);
   const [paths, setPaths] = useState(true);
   const [mass, setMass] = useState(1);
-  const { state: orbit, ref } = useOrbit({ dist: 40, goalDist: 40, minDist: 16, maxDist: 90, auto: 0.07, pitch: 0.06, yaw: 1.4 });
+  const { state: orbit, ref } = useOrbit({ dist: 38, goalDist: 38, minDist: 16, maxDist: 90, auto: 0.06, pitch: 0.06, yaw: 1.4 });
+
   useEffect(() => {
-    orbit.goalDist = 40 / mass;
+    orbit.goalDist = 38 / mass;
   }, [mass, orbit]);
+
   return (
-    <Page>
-      <div className="grid items-center gap-7 lg:grid-cols-[minmax(320px,0.78fr)_1.22fr] lg:gap-10">
-        <div className="space-y-4">
-          <Head index={index} active={active} title="Gravitational Lensing" />
-          <P active={active} delay={0.45}>
-            Mass curves spacetime, so light following that curve <strong>bends around</strong> a black hole. Background stars get displaced, magnified and smeared into arcs — and the sky appears to wrap around the hole.
-          </P>
-          <Bullets
-            active={active}
-            delay={0.6}
-            items={[
-              { h: "Weak deflection.", t: "For a distant star, the bending angle is α ≈ 2Rs/b (b = impact parameter) — twice the Newtonian value, confirmed by the 1919 eclipse." },
-              { h: "Strong lensing.", t: "Light passing close enough can loop around the hole: you can see the same source in several places at once, and the far side of the disk appears bent above and below." },
-              { h: "The shadow.", t: "Rays with b < 2.6 Rs are captured. What's left is a dark disk ringed by intensely lensed light — the signature the EHT photographed." },
-            ]}
-          />
-          <Reveal active={active} delay={0.85} className="space-y-3">
-            <div className="glass p-4" data-keep-focus>
-              <Slider label="Mass scale (zoom / Rs)" value={mass} min={0.6} max={1.8} step={0.02} onChange={setMass} display={`${mass.toFixed(2)}×`} color="#FFD9A0" />
-              <div className="mt-3 flex items-center justify-between gap-3">
-                <button onClick={() => setPaths((p) => !p)} aria-pressed={paths} className={cn("rounded-full border px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.12em] transition-all", paths ? "border-cyan bg-cyan/15 text-cyan" : "border-white/12 text-ink/55 hover:text-ink")}>
-                  Photon trajectories {paths ? "on" : "off"}
-                </button>
-                <span className="font-mono text-[9.5px] text-ink/40">drag to orbit</span>
-              </div>
-            </div>
-            <Callout title="Different lens, same physics" tone="violet">
-              Galaxies and galaxy clusters lens light too — that's how we map dark matter. A black hole is simply the compact extreme of the same effect.
-            </Callout>
-          </Reveal>
+    <FullBleedSlide
+      scrim="top-left"
+      background={
+        <div ref={ref} data-liquid="strong" className="relative h-full w-full bg-[#020307]">
+          <SceneBox index={index} className="absolute inset-0" camera={{ fov: 45, position: [0, 0, 38] }} fallback={<BH2D caption="Lensing · 2D schematic" />}>
+            <OrbitRigInline state={orbit} />
+            <BHGroup rs={1} diskBoost={0.85} showPaths={paths} />
+          </SceneBox>
         </div>
-        <Reveal active={active} delay={0.3} y={40} className="h-[min(68svh,660px)] min-h-[380px]">
-          <div ref={ref} data-liquid="strong" className="relative h-full overflow-hidden rounded-2xl border hairline bg-black">
-            <SceneBox index={index} className="absolute inset-0" camera={{ fov: 45, position: [0, 0, 40] }} fallback={<BH2D caption="Lensing · 2D schematic" />}>
-              <OrbitRigInline state={orbit} />
-              <BHGroup rs={1} diskBoost={0.85} showPaths={paths} />
-            </SceneBox>
-            <div className="absolute left-3 top-3"><Tag kind="model">Photon orbits integrated from the Schwarzschild geodesic equation</Tag></div>
-            <div className="pointer-events-none absolute bottom-3 left-4 font-mono text-[9.5px] uppercase tracking-[0.14em] text-ink/40">Blue &amp; amber lines = light paths · black = captured</div>
+      }
+    >
+      <div className="pointer-events-none flex flex-wrap items-start justify-between gap-6">
+        <div className="pointer-events-auto max-w-[460px] space-y-4">
+          <Head index={index} active={active} title="Gravitational Lensing" size="md" />
+          <div className="border-l-2 border-amber/60 pl-4">
+            <div className="display text-[clamp(26px,3.2vw,44px)] text-ink">α ≈ 2Rₛ / b</div>
+            <div className="mt-1 font-mono text-[9.5px] uppercase tracking-[0.16em] text-ink/55">
+              Weak deflection angle — twice the Newtonian value
+            </div>
           </div>
-        </Reveal>
+          <p className="text-[13px] leading-relaxed text-ink/74">
+            Mass curves spacetime, bending light around the black hole. Rays with impact parameter <strong>b &lt; 2.6 Rₛ</strong> are captured; closer grazing rays loop around to expose the far side of the accretion disk above and below.
+          </p>
+        </div>
+
+        <Tag kind="model">Schwarzschild geodesic photon trajectories</Tag>
       </div>
-    </Page>
+
+      {/* Minimal bottom interactive bar */}
+      <div className="pointer-events-auto flex flex-wrap items-center gap-6 border-t hairline bg-[#020307]/80 px-4 py-3" data-keep-focus>
+        <div className="min-w-[200px] flex-1 max-w-[340px]">
+          <Slider
+            label="Mass scale (zoom / Rₛ)"
+            value={mass}
+            min={0.6}
+            max={1.8}
+            step={0.02}
+            onChange={setMass}
+            display={`${mass.toFixed(2)}×`}
+            color="#e8b06d"
+          />
+        </div>
+        <button
+          onClick={() => setPaths((p) => !p)}
+          aria-pressed={paths}
+          className={cn(
+            "rounded-sm border px-3.5 py-2 font-mono text-[10px] uppercase tracking-[0.16em] transition-colors",
+            paths ? "border-amber/65 bg-amber/12 text-amber" : "border-white/15 text-ink/60 hover:text-ink"
+          )}
+        >
+          Photon trajectories: {paths ? "On" : "Off"}
+        </button>
+        <span className="ml-auto hidden font-mono text-[9.5px] uppercase tracking-[0.14em] text-ink/42 md:inline">
+          Blue &amp; amber lines = deflected rays · black = captured
+        </span>
+      </div>
+    </FullBleedSlide>
   );
 }
 
-/* ================================================================== 14 · Near the Event Horizon */
+/* ================================================================== 14 · Near the Event Horizon & Spacetime Curvature (Layout I/D) */
 export function S14({ index }: SectionProps) {
   const active = useActive(index);
   const reduced = settings.use((s) => s.reducedMotion);
   const globalPaused = settings.use((s) => s.paused);
-  const [x, setX] = useState(6); // r / Rs
+  const [x, setX] = useState(6);
   const [clock, setClock] = useState(0);
+  const [tab, setTab] = useState<"clocks" | "well">("clocks");
+  const [mass, setMass] = useState(1.2);
+  const { state: orbit, ref: wellRef } = useOrbit({ dist: 24, goalDist: 24, minDist: 13, maxDist: 42, auto: 0.08, pitch: 0.48, yaw: 0.65 });
+
   useEffect(() => {
-    if (!active || reduced || globalPaused) return;
+    if (!active || reduced || globalPaused || tab !== "clocks") return;
     let raf = 0;
     let last = performance.now();
     let acc = 0;
@@ -486,105 +507,125 @@ export function S14({ index }: SectionProps) {
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [active, reduced, globalPaused]); // eslint-disable-line react-hooks/exhaustive-deps
-  const [tab, setTab] = useState<"clocks" | "well">("clocks");
-  const [mass, setMass] = useState(1.2);
-  const { state: orbit, ref: wellRef } = useOrbit({ dist: 24, goalDist: 24, minDist: 13, maxDist: 42, auto: 0.08, pitch: 0.48, yaw: 0.65 });
+  }, [active, reduced, globalPaused, tab]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const gamma = 1 / Math.sqrt(Math.max(1e-6, 1 - 1 / x));
   const tickLocal = Math.max(0.02, 1 / gamma);
+
   return (
     <Page>
-      <div className="grid items-center gap-7 lg:grid-cols-[minmax(320px,0.8fr)_1.2fr] lg:gap-10">
-        <div className="space-y-4">
-          <Head index={index} active={active} title="Near the Event Horizon" />
-          <P active={active} delay={0.45}>
-            Close to a black hole, <strong>time runs slower relative to a distant observer</strong>. The clock of someone hovering near the horizon ticks at 1/γ of yours, where γ = 1/√(1 − Rₛ/r). At the horizon itself, γ diverges — their clock appears to stop.
-          </P>
-          <Bullets
-            active={active}
-            delay={0.6}
-            items={[
-              { h: "Distant observer.", t: "Sees the infaller slow, redden and fade at the horizon — but never sees it cross." },
-              { h: "The infaller.", t: "Crosses the horizon in finite proper time, noticing nothing sudden: gravity is locally smooth (equivalence principle)." },
-              { h: "Size matters.", t: "Tidal forces scale as 1/M² — falling into a supermassive hole (Sgr A*, M87*) would be gentle at the horizon, unlike a stellar-mass hole." },
-            ]}
-          />
-          <Callout title="What you'd actually feel" tone="amber">
-            For stellar-mass holes the tidal stretching (“spaghettification”) becomes fatal well before the horizon. For supermassive holes it is mild at the horizon — though the accretion environment around real holes is extremely hostile long before you arrive.
-          </Callout>
-        </div>
-        <Reveal active={active} delay={0.3} y={40} className="flex flex-col gap-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <Segmented value={tab} onChange={setTab} options={[{ value: "clocks", label: "Time dilation clocks" }, { value: "well", label: "Spacetime curvature" }]} />
-            <Tag kind="illustrative">{tab === "well" ? "Explanatory analogy · not literal fabric" : "dτ/dt = √(1 − Rₛ/r)"}</Tag>
-          </div>
-          {tab === "clocks" ? (
-            <Panel className="p-5">
-              <div className="flex items-baseline justify-between">
-                <span className="mono-label">Hovering at r = <span className="text-ink">{x.toFixed(2)}</span> Rₛ</span>
-                <span className="font-mono text-[11px] text-ink/60">Rₛ = 2GM/c²</span>
-              </div>
-              <div className="mt-4 grid grid-cols-2 gap-5 sm:grid-cols-3">
-                <Stat active={active} value={gamma} decimals={gamma > 100 ? 0 : 2} suffix="×" label="time-dilation factor γ" note="t_distant = γ · t_local" />
-                <Stat active={active} value={1 / gamma} decimals={1 / gamma > 0.01 ? 3 : 6} suffix="×" label="local clock rate" />
-                <Stat active={active} value={(1 - 1 / x) * 100} decimals={1} suffix="%" label="gravity-well depth (1 − Rₛ/r)" />
-              </div>
-              <div className="mt-4">
-                <Slider label="Distance from the centre" value={x} min={1.01} max={40} step={0.01} onChange={setX} display={`${x.toFixed(2)} Rₛ`} color="#FFB27A" />
-              </div>
-              <div className="mt-5 grid gap-4 sm:grid-cols-2">
-                {[
-                  { t: "Distant observer", rate: 1, c: "#83E8FF" },
-                  { t: "Hovering observer", rate: tickLocal, c: "#FFB27A" },
-                ].map((o) => (
-                  <div key={o.t} className="rounded-xl border border-white/10 bg-void/40 p-3">
-                    <div className="flex items-center justify-between">
-                      <span className="font-mono text-[10px] uppercase tracking-[0.12em]" style={{ color: o.c }}>{o.t}</span>
-                      <span className="font-mono text-[10px] text-ink/50">{o.rate.toFixed(o.rate > 0.01 ? 2 : 5)} ticks/s</span>
-                    </div>
-                    <div className="mt-2 flex h-6 items-end gap-[3px]">
-                      {Array.from({ length: 26 }).map((_, i) => {
-                        const phase = ((i / 26) * Math.PI * 2) % (Math.PI * 2);
-                        const on = (clock * o.rate * 2.4 + phase) % (Math.PI * 2) < Math.PI;
-                        return <span key={i} className="h-full flex-1 rounded-sm transition-colors duration-150" style={{ background: on ? o.c : "rgba(255,255,255,0.09)", opacity: on ? 0.92 : 1 }} />;
-                      })}
-                    </div>
-                  </div>
-                ))}
-              </div>
-              <SourceNote className="mt-3">Schwarzschild time dilation: dτ/dt = √(1 − Rₛ/r). The two clocks above are illustrative animations of the ratio, not a simulation.</SourceNote>
-            </Panel>
-          ) : (
-            <div className="flex flex-col gap-3">
-              <div ref={wellRef} data-liquid="strong" className="relative h-[min(46svh,420px)] min-h-[280px] overflow-hidden rounded-2xl border hairline bg-gradient-to-b from-[#060916] to-void">
-                <SceneBox index={index} className="absolute inset-0" camera={{ fov: 46, position: [0, 12, 22] }} caption="2D fallback — enable 3D for the interactive curvature well.">
-                  <Suspense fallback={null}>
-                    <SpacetimeWell mass={mass} orbit={orbit} active={active} />
-                  </Suspense>
-                </SceneBox>
-                <div className="pointer-events-none absolute bottom-3 left-4 font-mono text-[9.5px] uppercase tracking-[0.14em] text-ink/45">
-                  Drag to orbit · orbital speed scales with √M
+      <div className="space-y-6">
+        <DataStoryHeader
+          eyebrow="14 / 20 · The Abyss"
+          headline="Near the Event Horizon"
+          summary={
+            <>
+              Close to a black hole, clocks slow relative to a distant observer: <strong>dτ/dt = √(1 − Rₛ/r)</strong>. Switch between live time-dilation clocks and the 3D curvature analogy.
+            </>
+          }
+          right={
+            <Segmented
+              value={tab}
+              onChange={setTab}
+              options={[
+                { value: "clocks", label: "Time dilation clocks" },
+                { value: "well", label: "Spacetime curvature" },
+              ]}
+            />
+          }
+        />
+
+        {tab === "clocks" ? (
+          <div className="space-y-6">
+            <div className="grid gap-8 border-b hairline pb-6 md:grid-cols-[1.1fr_1fr_1fr] md:items-end">
+              <div>
+                <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-amber">Time-dilation factor γ</div>
+                <div className="display text-[clamp(44px,6vw,88px)] leading-[0.88] text-ink tabular-nums">
+                  {gamma > 100 ? gamma.toFixed(0) : gamma.toFixed(2)}×
                 </div>
+                <div className="mt-1 font-mono text-[10px] text-ink/48">t_distant = γ · t_local</div>
               </div>
-              <div className="glass p-4" data-keep-focus>
-                <Slider label="Central mass scale (curvature depth)" value={mass} min={0.4} max={2.2} step={0.05} onChange={setMass} display={`${mass.toFixed(2)}×`} color="#FFB27A" />
-                <SourceNote className="mt-2">
-                  Explanatory analogy inspired by Flamm's paraboloid / gravitational potential: real spacetime is 4-dimensional curvature, not a physical rubber sheet <Cite id="schwarzschild1916" />.
-                </SourceNote>
+              <Stat active={active} value={1 / gamma} decimals={1 / gamma > 0.01 ? 3 : 6} suffix="×" label="local clock rate" />
+              <Stat active={active} value={(1 - 1 / x) * 100} decimals={1} suffix="%" label="gravity-well depth (1 − Rₛ/r)" />
+            </div>
+
+            <div className="grid gap-6 md:grid-cols-2">
+              {[
+                { t: "Distant observer", rate: 1, c: "#7fd4e6" },
+                { t: `Hovering observer (${x.toFixed(2)} Rₛ)`, rate: tickLocal, c: "#e8b06d" },
+              ].map((o) => (
+                <div key={o.t} className="space-y-2 border-t-2 pt-3" style={{ borderColor: `${o.c}85` }}>
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono text-[10px] uppercase tracking-[0.14em]" style={{ color: o.c }}>{o.t}</span>
+                    <span className="font-mono text-[10px] text-ink/50">{o.rate.toFixed(o.rate > 0.01 ? 2 : 5)} ticks/s</span>
+                  </div>
+                  <div className="flex h-7 items-end gap-[3px]">
+                    {Array.from({ length: 32 }).map((_, i) => {
+                      const phase = ((i / 32) * Math.PI * 2) % (Math.PI * 2);
+                      const on = (clock * o.rate * 2.4 + phase) % (Math.PI * 2) < Math.PI;
+                      return (
+                        <span
+                          key={i}
+                          className="h-full flex-1 transition-colors duration-150"
+                          style={{ background: on ? o.c : "rgba(255,255,255,0.08)", opacity: on ? 0.92 : 1 }}
+                        />
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="border-t hairline pt-4" data-keep-focus>
+              <Slider
+                label="Hovering distance from centre"
+                value={x}
+                min={1.01}
+                max={40}
+                step={0.01}
+                onChange={setX}
+                display={`${x.toFixed(2)} Rₛ`}
+                color="#e8b06d"
+              />
+              <div className="mt-3 grid gap-4 text-[12px] leading-relaxed text-ink/64 md:grid-cols-2">
+                <div><strong className="text-ink">Infaller vs distant view:</strong> Distant observers see reddening and freezing; an infaller crosses in finite proper time.</div>
+                <div><strong className="text-ink">Tidal forces scale as 1/M²:</strong> Severe outside stellar-mass horizons, gentle at supermassive horizons (though accretion gas is hostile).</div>
               </div>
             </div>
-          )}
-        </Reveal>
+          </div>
+        ) : (
+          <div className="space-y-3">
+            <div ref={wellRef} data-liquid="strong" className="relative h-[min(50svh,440px)] min-h-[300px] overflow-hidden border-y hairline bg-[#020307]">
+              <SceneBox index={index} className="absolute inset-0" camera={{ fov: 46, position: [0, 12, 22] }} caption="2D fallback — enable 3D for the interactive curvature well.">
+                <Suspense fallback={null}>
+                  <SpacetimeWell mass={mass} orbit={orbit} active={active} />
+                </Suspense>
+              </SceneBox>
+              <div className="absolute left-4 top-4"><Tag kind="illustrative">Explanatory analogy · not literal rubber sheet</Tag></div>
+              <div className="pointer-events-none absolute bottom-3 left-4 font-mono text-[9.5px] uppercase tracking-[0.14em] text-ink/45">
+                Drag to orbit · orbital speed scales with √M
+              </div>
+            </div>
+            <div className="flex flex-wrap items-center gap-6" data-keep-focus>
+              <div className="min-w-[240px] flex-1 max-w-[420px]">
+                <Slider label="Central mass scale (curvature depth)" value={mass} min={0.4} max={2.2} step={0.05} onChange={setMass} display={`${mass.toFixed(2)}×`} color="#e8b06d" />
+              </div>
+              <SourceNote className="max-w-[520px]">
+                Flamm's paraboloid / gravitational potential visualization. Real spacetime is 4-dimensional curvature governed by Einstein's field equations <Cite id="schwarzschild1916" />.
+              </SourceNote>
+            </div>
+          </div>
+        )}
       </div>
     </Page>
   );
 }
 
-/* ================================================================== 15 · Types */
+/* ================================================================== 15 · Types (Layout G: Scientific Data Story) */
 const TYPES = [
-  { k: "Stellar-mass", range: "≈ 3–100 M☉", c: "#FFB27A", ex: ["Cygnus X-1 — 21.2 ± 2.2 M☉, X-ray binary (Miller-Jones+ 2021)", "GW150914 — merger of 36 + 29 M☉ → 62 M☉ (LIGO/Virgo 2016)"], how: "Core-collapse supernovae, fallback, or direct (failed) collapse of massive stars; also grown through binary mergers." },
-  { k: "Intermediate-mass", range: "≈ 10²–10⁵ M☉", c: "#B79BFF", ex: ["HLX-1 in ESO 243-49 — ~9×10³–9×10⁴ M☉ candidate (Webb+ 2012)", "GW190521 — 85 + 66 M☉ → ~142 M☉ remnant (LIGO/Virgo 2020)"], how: "Leading candidates and merger products; formation channels and exact boundaries remain actively studied." },
-  { k: "Supermassive", range: "≈ 10⁵–10¹⁰ M☉", c: "#83E8FF", ex: ["Sgr A* — (4.297 ± 0.012 stat ± 0.040 sys) × 10⁶ M☉ (GRAVITY 2022)", "M87* — (6.5 ± 0.7) × 10⁹ M☉, imaged 2019 (EHT)"], how: "Reside in galactic centres; grown by accretion and mergers over cosmic time." },
+  { k: "Stellar-mass", range: "≈ 3–100 M☉", c: "#e8b06d", ex: ["Cygnus X-1 — 21.2 ± 2.2 M☉ (Miller-Jones+ 2021)", "GW150914 — 36 + 29 M☉ → 62 M☉ (LIGO/Virgo 2016)"], how: "Core-collapse supernovae, fallback, or direct collapse of massive stars; binary mergers." },
+  { k: "Intermediate-mass", range: "≈ 10²–10⁵ M☉", c: "#b6b4e8", ex: ["HLX-1 — ~9×10³–9×10⁴ M☉ candidate (Webb+ 2012)", "GW190521 — 85 + 66 M☉ → ~142 M☉ (LIGO/Virgo 2020)"], how: "Leading candidates and merger products; formation channels remain actively studied." },
+  { k: "Supermassive", range: "≈ 10⁵–10¹⁰ M☉", c: "#7fd4e6", ex: ["Sgr A* — (4.297 ± 0.012 ± 0.040) × 10⁶ M☉ (GRAVITY 2022)", "M87* — (6.5 ± 0.7) × 10⁹ M☉ (EHT 2019)"], how: "Galactic centres; grown via accretion and mergers across cosmic time." },
 ];
 
 export function S15({ index }: SectionProps) {
@@ -593,26 +634,25 @@ export function S15({ index }: SectionProps) {
   return (
     <Page>
       <div className="space-y-6">
-        <div className="flex flex-wrap items-end justify-between gap-6">
-          <div className="max-w-[680px]">
-            <Head index={index} active={active} title="The Different Types of Black Holes" size="md" />
-            <P active={active} delay={0.4} className="mt-2">
-              Classified by mass alone — <strong>three families</strong> spanning more than nine orders of magnitude, from collapsed stars to galactic-centre giants.
-            </P>
-          </div>
-          <SourceNote className="max-w-[360px]">
-            Measured masses: <Cite id="cygx1" />, <Cite id="ligo2016" />, <Cite id="ligo2020" />, <Cite id="gravity2022" />, <Cite id="eht2019" />. HLX-1 <Cite id="webb2012" /> is an order-of-magnitude candidate.
-          </SourceNote>
-        </div>
+        <DataStoryHeader
+          eyebrow="15 / 20 · The Abyss"
+          headline="The Different Types of Black Holes"
+          summary="Classified by mass alone — three families spanning over nine orders of magnitude, from stellar remnants to galactic-centre giants."
+          right={
+            <SourceNote className="max-w-[300px] text-right">
+              <Cite id="cygx1" /><Cite id="ligo2016" /><Cite id="ligo2020" /><Cite id="gravity2022" /><Cite id="eht2019" /><Cite id="webb2012" />
+            </SourceNote>
+          }
+        />
 
-        <Reveal active={active} delay={0.28} y={24} className="border-y hairline py-4">
-          <div className="mono-label mb-2 !text-[9.5px]">Mass scale · logarithmic (M☉)</div>
-          <div className="h-[min(34svh,290px)] min-h-[210px]"><MassChart active={st !== "far"} /></div>
+        <Reveal active={active} delay={0.25} y={20} className="border-b hairline pb-4">
+          <div className="mono-label mb-2 !text-[9.5px]">Mass spectrum · logarithmic (M☉)</div>
+          <div className="h-[min(36svh,310px)] min-h-[220px]"><MassChart active={st !== "far"} /></div>
         </Reveal>
 
         <div className="grid gap-6 md:grid-cols-3 md:gap-8">
           {TYPES.map((t, i) => (
-            <Reveal key={t.k} active={active} delay={0.45 + i * 0.1}>
+            <Reveal key={t.k} active={active} delay={0.4 + i * 0.1}>
               <div className="border-t-2 pt-3.5" style={{ borderColor: t.c }}>
                 <div className="flex items-baseline justify-between gap-3">
                   <span className="display text-[20px] text-ink">{t.k}</span>
@@ -633,40 +673,57 @@ export function S15({ index }: SectionProps) {
   );
 }
 
-/* ================================================================== 16 · Can Black Holes Die? */
+/* ================================================================== 16 · Can Black Holes Die? (Layout I/G: Minimalist Explanation + Data Story) */
 export function S16({ index }: SectionProps) {
   const active = useActive(index);
   const st = useSectionState(index);
   return (
     <Page>
-      <div className="grid items-center gap-7 lg:grid-cols-[minmax(320px,0.8fr)_1.2fr] lg:gap-10">
-        <div className="space-y-4">
-          <Head index={index} active={active} title="Can Black Holes Die?" />
-          <P active={active} delay={0.45}>
-            In <strong>quantum field theory in curved spacetime</strong>, Stephen Hawking (1974) predicted that black holes radiate thermally at a temperature inversely proportional to their mass — <span className="font-mono text-cyan">T = ħc³/(8πGMk_B)</span> — and therefore slowly <strong>evaporate</strong> <Cite id="hawking1974" />.
-          </P>
-          <Bullets
-            active={active}
-            delay={0.6}
-            items={[
-              { h: "Tiny and cold.", t: <>A 1 M☉ black hole has a theoretical <Term id="hawking">Hawking temperature</Term> of ≈ 6.17 × 10⁻⁸ K — far colder than the 2.725 K cosmic microwave background, so it absorbs far more radiation than it emits.</> },
-              { h: "Astronomically long.", t: "Evaporation time scales as M³: ≈ 2.1 × 10⁶⁷ years for 1 M☉ (ignoring CMB accretion), and ≈ 10⁹⁶–10¹⁰⁰ years for supermassive holes — vastly longer than the Universe's age (≈13.8 Gyr)." },
-              { h: "It speeds up as it shrinks.", t: "Lower mass means higher temperature: if a hole ever shrank far enough, its final moments would end in a burst of high-energy radiation." },
-            ]}
-          />
-          <Callout title="Theoretical prediction, not observed" tone="amber">
-            <b>Hawking radiation has never been directly observed from an astrophysical black hole.</b> It is a semi-classical prediction — not an established astronomical measurement — and remains linked to the unresolved black-hole information puzzle.
-          </Callout>
+      <div className="space-y-6">
+        <DataStoryHeader
+          eyebrow="16 / 20 · The Abyss"
+          headline="Can Black Holes Die?"
+          summary={
+            <>
+              In semi-classical quantum field theory, Hawking (1974) predicted black holes radiate thermally at <strong>T = ħc³ / (8πGMk_B)</strong> and evaporate over timescales proportional to M³ <Cite id="hawking1974" />.
+            </>
+          }
+          right={<Tag kind="debated">Theoretical prediction · never directly observed</Tag>}
+        />
+
+        {/* Giant thermal comparison row */}
+        <div className="grid gap-8 md:grid-cols-3 md:items-end">
+          <Reveal active={active} delay={0.25}>
+            <div className="font-mono text-[9.5px] uppercase tracking-[0.18em] text-[#b6b4e8]">1 M☉ black hole</div>
+            <div className="display mt-1 text-[clamp(30px,3.8vw,54px)] text-ink tabular-nums">6.17 × 10⁻⁸ K</div>
+            <div className="mt-1 text-[11.5px] text-ink/52">Theoretical Hawking temperature</div>
+          </Reveal>
+          <Reveal active={active} delay={0.35}>
+            <div className="font-mono text-[9.5px] uppercase tracking-[0.18em] text-cyan">Cosmic microwave background</div>
+            <div className="display mt-1 text-[clamp(30px,3.8vw,54px)] text-cyan tabular-nums">2.725 K</div>
+            <div className="mt-1 text-[11.5px] text-ink/52">~44 million times hotter — holes currently absorb more than they emit</div>
+          </Reveal>
+          <Reveal active={active} delay={0.45}>
+            <div className="font-mono text-[9.5px] uppercase tracking-[0.18em] text-amber">1 M☉ evaporation time</div>
+            <div className="display mt-1 text-[clamp(30px,3.8vw,54px)] text-amber tabular-nums">2.1 × 10⁶⁷ yr</div>
+            <div className="mt-1 text-[11.5px] text-ink/52">Ignoring CMB accretion (Universe ≈ 1.38 × 10¹⁰ yr)</div>
+          </Reveal>
         </div>
-        <Reveal active={active} delay={0.3} y={40} className="flex flex-col gap-3">
-          <Panel className="min-h-[320px] p-4">
-            <div className="mono-label mb-1 !text-[9.5px]">Evaporation time &amp; Hawking temperature vs mass (theoretical)</div>
-            <div className="h-[min(46svh,380px)]"><HawkingChart active={st !== "far"} /></div>
-          </Panel>
-          <SourceNote>
-            Curves computed from Hawking's formulae <Cite id="hawking1974" />: t = 5120πG²M³/(ħc⁴), T = ħc³/(8πGMk_B) ≈ 6.17 × 10⁻⁸ (M☉/M) K. The dashed line marks ≈13.8 Gyr (age of the Universe).
-          </SourceNote>
+
+        {/* Full-width HawkingChart */}
+        <Reveal active={active} delay={0.4} y={20} className="border-y hairline py-4">
+          <div className="mono-label mb-1 !text-[9.5px]">Evaporation time &amp; Hawking temperature vs mass (theoretical)</div>
+          <div className="h-[min(36svh,300px)] min-h-[220px]"><HawkingChart active={st !== "far"} /></div>
         </Reveal>
+
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="max-w-[74ch] border-l-2 border-amber/65 pl-4 text-[12.5px] leading-relaxed text-ink/76">
+            <strong className="text-ink">Theoretical prediction, not an observation.</strong> Hawking radiation has never been directly detected from an astrophysical black hole. Lower mass raises temperature — ending in a hypothetical high-energy burst — and raises the unresolved black-hole information puzzle.
+          </div>
+          <SourceNote>
+            Formulae: t = 5120πG²M³/(ħc⁴), T = ħc³/(8πGMk_B) <Cite id="hawking1974" />. Dashed line marks ≈13.8 Gyr.
+          </SourceNote>
+        </div>
       </div>
     </Page>
   );

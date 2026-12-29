@@ -1,9 +1,9 @@
-# HOLES IN SPACE 3.0 — The Next Generation Cinematic Cosmology Experience
+# HOLES IN SPACE 3.1 — The Cinematic Edition
 
 > *The voids, the abyss, and the mysteries of our universe.*
 > *The universe is not empty. It is full of mysteries.*
 
-A five-act, 20-section interactive WebGL documentary exploring **cosmic voids**, **black holes**, **general relativity**, and the **open tensions of modern cosmology** — styled with a restrained obsidian editorial aesthetic and act-responsive atmospheric lighting.
+A five-act, 20-slide widescreen (1920×1080) interactive WebGL documentary built on a **10-archetype presentation design system** (`src/components/SlideLayouts.tsx`) so every slide has its own deliberate, cinematic composition rather than repeating a two-column template.
 
 ## Quick Start
 
@@ -24,13 +24,13 @@ Preview the production build:
 npm run preview
 ```
 
-## Five-Act Structure (20 Sections)
+## Five-Act Structure & Slide Archetypes (20 Slides)
 
-1. **Act I — Holes in Space (§01–03):** 7-scene director's opening, particle title reveal, interactive Two Sides comparison, full-width logarithmic scale ruler, and shared foundation in general relativity.
-2. **Act II — The Great Emptiness (§04–09):** Void identification, dominant left-aligned interactive 3D cosmic web (`Volume` / `2D slice`), GPU Zel'dovich structure-formation simulation, dark matter & dark energy (with expansion timeline), Boötes / Eridanus / KBC voids, and first-person void interior flight.
-3. **Act III — The Abyss (§10–16):** Full-bleed hero black hole stage, stellar collapse pathways, flipped 3D anatomy with hairline accordion selector, gravitational lensing with photon trajectories, live time-dilation clocks, **interactive 3D spacetime curvature well**, full-width logarithmic mass spectrum above a 3-column taxonomy, and theoretical Hawking radiation.
-4. **Act IV — Two Mysteries (§17–18):** Clean architectural hairline comparison matrix, linear structure growth, and **separate** Hubble constant (`H₀`, km/s/Mpc) and clustering (`S₈`, dimensionless) tension charts.
-5. **Act V — The Final Journey (§19–20):** Logarithmic zoom-out from a black hole through the observable cosmic web, followed by full clickable peer-reviewed bibliography and a 5-question Knowledge Check quiz.
+1. **Act I — Holes in Space (§01–03):** Full-bleed particle title opening (`A`), full-bleed cosmic void vs black hole split comparison (`E`), giant typographic statements (`13.8 Gyr`, `93 Gly`) + full-width logarithmic scale ruler (`C+D`).
+2. **Act II — The Great Emptiness (§04–09):** Immersive 3D void exhibit with Uniform-vs-Web inset (`F`), full-screen cosmic web visualization (`A`), horizontal Zel'dovich timeline (`H`), full-width cosmic mass–energy composition infographic (`D`), cinematic giant-void scale comparison (`E/F`), and open-center void interior with 4-column bottom dock (`F`).
+3. **Act III — The Abyss (§10–16):** Full-bleed hero black hole (`A`), horizontal stellar-collapse timeline (`H`), full-bleed anatomy with bottom museum selector bar (`D/F`), full-screen lensing demonstration (`A/F`), live time-dilation clocks & interactive 3D spacetime curvature funnel (`I/D`), full-width mass spectrum data story (`G`), and Hawking temperature comparison + curve (`I/G`).
+4. **Act IV — Two Mysteries (§17–18):** Architectural hairline comparison matrix (`E`), editorial 3-pillar data story with separate `H₀` (`km/s/Mpc`) & `S₈` (dimensionless) charts (`G`).
+5. **Act V — The Final Journey (§19–20):** Final cinematic logarithmic zoom-out frame (`J`), and publication-style scientific bibliography with epistemic labels and Knowledge Check quiz.
 
 ## Presentation & Accessibility Controls
 

@@ -2,8 +2,9 @@ import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { animate as anime } from "animejs";
 import { rt, settings, useActive, useSectionState } from "@/state/store";
-import { Bullets, Callout, Head, Page, P, type SectionProps } from "./shell";
-import { Cite, Icon, MagButton, Panel, Reveal, Segmented, SourceNote, Tag, Term } from "@/components/ui";
+import { Head, Page, P, type SectionProps } from "./shell";
+import { Cite, Icon, MagButton, Reveal, Segmented, SourceNote, Tag, Term } from "@/components/ui";
+import { DataStoryHeader, FinalFrameStage } from "@/components/SlideLayouts";
 import { SceneBox } from "@/scenes/SceneBox";
 import { BlackHole, makeStarTexture, useScreenAnchor } from "@/scenes/blackhole";
 import { GrowthChart, H0Chart, S8Chart } from "@/charts/charts";
@@ -15,15 +16,15 @@ import { cn } from "@/utils/cn";
 
 const FinalZoom = lazy(() => import("@/scenes/FinalZoom"));
 
-/* ---------------------------------------------------------------- 17 · comparison */
+/* ---------------------------------------------------------------- 17 · Comparison (Layout E: Architectural Split Comparison) */
 const ROWS: { k: string; void: string; abyss: string; note?: string }[] = [
   { k: "Physical scale", void: "Tens to hundreds of millions of light-years across", abyss: "Kilometres to billions of kilometres across", note: "≈20 orders of magnitude apart" },
-  { k: "Matter density", void: "Significantly below the cosmic mean (varies by definition, radius, and size)", abyss: "Mass compressed inside its Schwarzschild radius (Rₛ ≈ 2.95 km/M☉)" },
-  { k: "Gravitational regime", void: "Weak-field, expanding cosmology (general relativity)", abyss: "Extreme strong-field curvature (general relativity)", note: "Same fundamental theory — Einstein's field equations — in vastly different regimes" },
-  { k: "Formation process", void: "Gravity drained matter outward over billions of years", abyss: "Core collapse (SN, fallback, or direct) & mergers/accretion" },
-  { k: "Relationship with spacetime", void: "Ordinary, smooth spacetime — no boundary", abyss: "Bounded by an event horizon: a one-way causal boundary" },
-  { k: "Observational evidence", void: "Redshift surveys (SDSS, 2dF), lensing maps, CMB", abyss: "X-ray binaries, gravitational waves, EHT images" },
-  { k: "Role in cosmology", void: "Probes of structure growth, dark energy, initial conditions", abyss: "Probes of general relativity, stellar physics, galactic centres" },
+  { k: "Matter density", void: "Far below cosmic mean (varies by definition, radius & size)", abyss: "Mass inside Schwarzschild radius (Rₛ ≈ 2.95 km/M☉)" },
+  { k: "Gravitational regime", void: "Weak-field expanding cosmology (general relativity)", abyss: "Extreme strong-field curvature (general relativity)", note: "Same fundamental theory — Einstein's field equations" },
+  { k: "Formation process", void: "Gravity drained matter outward over billions of years", abyss: "Core collapse (SN, fallback, or direct) & mergers" },
+  { k: "Spacetime boundary", void: "Ordinary, smooth spacetime — no boundary", abyss: "One-way causal boundary (event horizon)" },
+  { k: "Observational evidence", void: "Redshift surveys (SDSS, 2dF), lensing, CMB", abyss: "X-ray binaries, gravitational waves, EHT images" },
+  { k: "Role in cosmology", void: "Structure growth, dark energy, initial conditions", abyss: "Strong-field GR, stellar evolution, galactic centres" },
 ];
 
 export function S17({ index }: SectionProps) {
@@ -32,25 +33,30 @@ export function S17({ index }: SectionProps) {
   return (
     <Page>
       <div className="space-y-6">
-        <div className="flex flex-wrap items-end justify-between gap-6">
-          <div className="max-w-[700px]">
-            <Head index={index} active={active} title="Cosmic Voids vs Black Holes" size="md" />
-            <P active={active} delay={0.4} className="mt-2">
-              Both are “dark”, and both are famous from cinema — yet they are <strong>not opposite versions of the same object</strong>. One is ordinary space with very little in it; the other is spacetime you cannot leave.
-            </P>
-          </div>
-          <Reveal active={active} delay={0.5} className="flex gap-6 font-mono text-[10px] uppercase tracking-[0.16em]">
-            <div className="border-l border-cyan/60 pl-3"><div className="text-cyan">Cosmic void</div><div className="mt-0.5 text-ink/45">under-dense region</div></div>
-            <div className="border-l border-amber/60 pl-3"><div className="text-amber">Black hole</div><div className="mt-0.5 text-ink/45">event-horizon region</div></div>
-          </Reveal>
-        </div>
+        <DataStoryHeader
+          eyebrow="17 / 20 · Two Mysteries"
+          headline="Cosmic Voids vs Black Holes"
+          summary="Both appear dark, yet they are not opposite versions of the same object: one is ordinary space with very little matter; the other is a region you cannot leave."
+          right={
+            <div className="flex gap-6 font-mono text-[9.5px] uppercase tracking-[0.16em]">
+              <div className="border-l-2 border-cyan pl-3">
+                <div className="text-cyan">Cosmic Void</div>
+                <div className="mt-0.5 text-ink/45">Weak-field GR</div>
+              </div>
+              <div className="border-l-2 border-amber pl-3">
+                <div className="text-amber">Black Hole</div>
+                <div className="mt-0.5 text-ink/45">Strong-field GR</div>
+              </div>
+            </div>
+          }
+        />
 
-        <Reveal active={active} delay={0.45} y={24}>
-          <div className="overflow-hidden border-y hairline" data-scroll-lock>
-            <div className="grid grid-cols-[minmax(120px,0.9fr)_minmax(0,1.55fr)_minmax(0,1.55fr)] border-b hairline font-mono text-[9.5px] uppercase tracking-[0.18em]">
-              <div className="px-3 py-3 text-ink/42">Property</div>
-              <div className="px-3 py-3 text-cyan">Cosmic void</div>
-              <div className="px-3 py-3 text-amber">Black hole</div>
+        <Reveal active={active} delay={0.35} y={20}>
+          <div className="overflow-hidden border-b hairline" data-scroll-lock>
+            <div className="grid grid-cols-[minmax(120px,0.85fr)_minmax(0,1.55fr)_minmax(0,1.55fr)] border-b hairline font-mono text-[9.5px] uppercase tracking-[0.18em]">
+              <div className="px-3 py-2.5 text-ink/42">Property</div>
+              <div className="px-3 py-2.5 text-cyan">Cosmic void</div>
+              <div className="px-3 py-2.5 text-amber">Black hole</div>
             </div>
             <div className="divide-y divide-white/[0.08]">
               {ROWS.map((r, i) => (
@@ -59,109 +65,129 @@ export function S17({ index }: SectionProps) {
                   onMouseEnter={() => setRow(i)}
                   onFocus={() => setRow(i)}
                   className={cn(
-                    "grid w-full grid-cols-[minmax(120px,0.9fr)_minmax(0,1.55fr)_minmax(0,1.55fr)] text-left transition-colors",
+                    "grid w-full grid-cols-[minmax(120px,0.85fr)_minmax(0,1.55fr)_minmax(0,1.55fr)] text-left transition-colors",
                     row === i ? "bg-white/[0.045]" : "bg-transparent hover:bg-white/[0.025]"
                   )}
                 >
                   <div className="px-3 py-2.5 font-mono text-[10px] uppercase tracking-[0.1em] text-ink/52">{r.k}</div>
-                  <div className="px-3 py-2.5 text-[12.5px] leading-snug text-ink/84">{r.void}</div>
-                  <div className="px-3 py-2.5 text-[12.5px] leading-snug text-ink/84">{r.abyss}</div>
-                  {r.note && <div className="col-span-3 px-3 pb-2.5 font-mono text-[9.5px] text-ink/48">{r.note}</div>}
+                  <div className="px-3 py-2.5 text-[12.5px] leading-snug text-ink/86">{r.void}</div>
+                  <div className="px-3 py-2.5 text-[12.5px] leading-snug text-ink/86">{r.abyss}</div>
+                  {r.note && <div className="col-span-3 px-3 pb-2 font-mono text-[9.5px] text-ink/45">{r.note}</div>}
                 </button>
               ))}
             </div>
           </div>
         </Reveal>
 
-        <div className="opt grid gap-6 md:grid-cols-3">
+        <div className="opt flex flex-wrap items-center justify-between gap-4">
+          <div className="grid flex-1 gap-5 md:grid-cols-3">
+            {[
+              { t: "Under-dense web region", b: "No horizon, no boundary, nothing to fall into.", c: "#7fd4e6" },
+              { t: "Causal horizon boundary", b: "Signals inside cannot escape; not a solid surface.", c: "#e8b06d" },
+              { t: "Continuous spacetime", b: "Neither is a literal hole or tear in space.", c: "#b6b4e8" },
+            ].map((c) => (
+              <div key={c.t} className="border-l pl-3" style={{ borderColor: `${c.c}66` }}>
+                <div className="font-mono text-[9.5px] uppercase tracking-[0.14em]" style={{ color: c.c }}>{c.t}</div>
+                <div className="mt-0.5 text-[12px] text-ink/60">{c.b}</div>
+              </div>
+            ))}
+          </div>
+          <SourceNote>
+            <Cite id="schwarzschild1916" /><Cite id="cardoso2019" />
+          </SourceNote>
+        </div>
+      </div>
+    </Page>
+  );
+}
+
+/* ---------------------------------------------------------------- 18 · What Do They Teach Us? (Layout G: Editorial Scientific Data Story) */
+export function S18({ index }: SectionProps) {
+  const active = useActive(index);
+  const st = useSectionState(index);
+  const [tab, setTab] = useState<"growth" | "tension">("tension");
+  const on = st !== "far";
+
+  return (
+    <Page>
+      <div className="space-y-6">
+        <DataStoryHeader
+          eyebrow="18 / 20 · Two Mysteries"
+          headline="What Do They Teach Us?"
+          summary="Opposite ends of scale probing the same fundamental laws — where models agree, our physics strengthens; where tensions persist, new physics may hide."
+          right={
+            <Segmented
+              value={tab}
+              onChange={setTab}
+              options={[
+                { value: "tension", label: "H₀ & S₈ tensions" },
+                { value: "growth", label: "Growth of structure" },
+              ]}
+            />
+          }
+        />
+
+        {/* Three editorial insight statements */}
+        <div className="grid gap-6 md:grid-cols-3">
           {[
-            { t: "A region of the cosmic web", b: "Under-dense in matter. No horizon, no boundary, nothing to fall into. Space itself is ordinary.", c: "#7fd4e6" },
-            { t: "Bounded by an event horizon", b: "A causal boundary: signals from inside cannot reach the outside. Not a surface you could stand on.", c: "#e8b06d" },
-            { t: "Neither is a 'hole in spacetime'", b: "Spacetime is smooth and continuous in both. One has little in it; the other has too much in too little space.", c: "#b6b4e8" },
-          ].map((c, i) => (
-            <Reveal key={c.t} active={active} delay={0.75 + i * 0.08}>
-              <div className="border-t pt-3" style={{ borderColor: `${c.c}66` }}>
-                <div className="mono-label !text-[9.5px]" style={{ color: c.c }}>{c.t}</div>
-                <p className="mt-1.5 text-[12px] leading-relaxed text-ink/65">{c.b}</p>
+            { n: "01", h: "General relativity", t: <>Tested across 20+ orders of magnitude — from expanding voids to EHT shadows, S2 precession &amp; gravitational waves.</>, c: "#7fd4e6" },
+            { n: "02", h: "Dark sector physics", t: <>Void counts &amp; shapes constrain <Term id="dark-matter">dark matter</Term> and <Term id="dark-energy">dark energy</Term>; black holes expose extreme gravity.</>, c: "#e8b06d" },
+            { n: "03", h: "Open tensions", t: <>The <Term id="hubble-tension">H₀ tension</Term>, <Term id="s8-tension">S₈ tension</Term>, supermassive seeds, and Hawking's information puzzle remain unresolved.</>, c: "#b6b4e8" },
+          ].map((p, i) => (
+            <Reveal key={p.n} active={active} delay={0.25 + i * 0.08}>
+              <div className="space-y-1">
+                <div className="flex items-center gap-2 font-mono text-[9.5px] uppercase tracking-[0.18em]" style={{ color: p.c }}>
+                  <span className="tabular-nums">{p.n}</span>
+                  <span className="h-px w-4" style={{ background: p.c }} />
+                  <span>{p.h}</span>
+                </div>
+                <p className="text-[12.5px] leading-relaxed text-ink/70">{p.t}</p>
               </div>
             </Reveal>
           ))}
         </div>
-        <SourceNote className="opt">
-          Both cosmic voids and black holes are described within <Term id="general-relativity">general relativity</Term>, in weak-field cosmological vs strong-field compact regimes <Cite id="schwarzschild1916" /> <Cite id="cardoso2019" />.
+
+        {/* Full-width Data Story Visual Stage */}
+        <Reveal active={active} delay={0.35} y={20}>
+          {tab === "growth" ? (
+            <div className="border-y hairline py-4">
+              <div className="mb-2 flex items-center justify-between">
+                <span className="mono-label !text-[9.5px]">Linear growth of structure in flat ΛCDM (Ωₘ = 0.311)</span>
+                <Tag kind="model">Theory curve</Tag>
+              </div>
+              <div className="h-[min(36svh,310px)] min-h-[220px]"><GrowthChart active={on} /></div>
+            </div>
+          ) : (
+            <div className="grid gap-6 border-y hairline py-4 lg:grid-cols-2">
+              <div>
+                <div className="mb-1 flex items-center justify-between gap-2">
+                  <span className="mono-label !text-[9.5px] !text-cyan">Chart A · Hubble Constant H₀ (km/s/Mpc)</span>
+                  <span className="font-mono text-[9px] uppercase tracking-[0.12em] text-ink/42">Early vs late universe</span>
+                </div>
+                <div className="h-[min(34svh,290px)] min-h-[210px]"><H0Chart active={on} /></div>
+              </div>
+              <div className="lg:border-l lg:border-white/10 lg:pl-6">
+                <div className="mb-1 flex items-center justify-between gap-2">
+                  <span className="mono-label !text-[9.5px] !text-[#b6b4e8]">Chart B · Clustering S₈ (dimensionless)</span>
+                  <span className="font-mono text-[9px] uppercase tracking-[0.12em] text-ink/42">S₈ ≡ σ₈ √(Ωₘ / 0.3)</span>
+                </div>
+                <div className="h-[min(34svh,290px)] min-h-[210px]"><S8Chart active={on} /></div>
+              </div>
+            </div>
+          )}
+        </Reveal>
+
+        <SourceNote>
+          {tab === "growth"
+            ? <>Computed from linear perturbation theory in flat ΛCDM (<Cite id="planck2018" />): dark energy flattens late-time growth.</>
+            : <>Two separate physical axes — never combined. H₀: <Cite id="planck2018" />, <Cite id="riess2022" />, <Cite id="wong2020" />. S₈: <Cite id="planck2018" />, <Cite id="heymans2021" />, <Cite id="abbott2022" />.</>}
         </SourceNote>
       </div>
     </Page>
   );
 }
 
-/* ---------------------------------------------------------------- 18 · what do they teach us */
-export function S18({ index }: SectionProps) {
-  const active = useActive(index);
-  const st = useSectionState(index);
-  const [tab, setTab] = useState<"growth" | "tension">("growth");
-  const on = st !== "far";
-  return (
-    <Page>
-      <div className="grid items-center gap-7 lg:grid-cols-[minmax(320px,0.82fr)_1.18fr] lg:gap-10">
-        <div className="space-y-4">
-          <Head index={index} active={active} title="What Do They Teach Us?" />
-          <P active={active} delay={0.45}>
-            Voids and black holes sit at opposite ends of the size range, but they interrogate the <strong>same physics</strong> — and they do it in complementary ways.
-          </P>
-          <Bullets
-            active={active}
-            delay={0.6}
-            items={[
-              { h: "General relativity.", t: <>Both regimes test <Term id="general-relativity">general relativity</Term> — from weak-field cosmic expansion to strong-field EHT shadows, S2 precession, and gravitational waves.</> },
-              { h: "ΛCDM & structure.", t: "Void abundance, sizes and growth test the initial conditions and the expansion history of the standard model." },
-              { h: "Dark matter & dark energy.", t: <>Voids trace how <Term id="dark-matter">dark matter</Term> and <Term id="dark-energy">dark energy</Term> shape structure; black holes reveal how matter behaves under extreme gravity.</> },
-              { h: "Open questions.", t: <>The nature of dark energy, the <Term id="hubble-tension">H₀ tension</Term>, the <Term id="s8-tension">S₈ tension</Term>, supermassive-black-hole seeds, and whether Hawking's information puzzle has a resolution.</> },
-            ]}
-          />
-          <Callout title="Why both matter" tone="violet">
-            Voids probe the <b>largest</b> scales of the Universe; black holes probe the <b>smallest, densest</b> ones. Where they agree with theory, the models are strengthened — where they disagree, new physics may be hiding.
-          </Callout>
-        </div>
-        <Reveal active={active} delay={0.3} y={40} className="flex flex-col gap-3">
-          <div className="flex items-center justify-between gap-3">
-            <Segmented value={tab} onChange={setTab} options={[{ value: "growth", label: "Growth of structure" }, { value: "tension", label: "H₀ & S₈ tensions" }]} />
-            <Tag kind={tab === "growth" ? "model" : "debated"}>{tab === "growth" ? "theory curve" : "two separate axes"}</Tag>
-          </div>
-          {tab === "growth" ? (
-            <Panel className="min-h-[300px] p-4">
-              <GrowthChart active={on} />
-            </Panel>
-          ) : (
-            <div className="grid gap-3">
-              <Panel className="p-4">
-                <div className="mb-1 flex items-center justify-between gap-2">
-                  <span className="mono-label !text-[9.5px] !text-cyan">Chart A · Hubble Constant H₀ (km/s/Mpc)</span>
-                  <span className="font-mono text-[9px] uppercase tracking-[0.1em] text-ink/40">early vs late universe</span>
-                </div>
-                <div className="h-[min(25svh,210px)] min-h-[165px]"><H0Chart active={on} /></div>
-              </Panel>
-              <Panel className="p-4">
-                <div className="mb-1 flex items-center justify-between gap-2">
-                  <span className="mono-label !text-[9.5px] !text-violet">Chart B · Clustering Parameter S₈ (dimensionless)</span>
-                  <span className="font-mono text-[9px] uppercase tracking-[0.1em] text-ink/40">S₈ ≡ σ₈ √(Ωₘ / 0.3)</span>
-                </div>
-                <div className="h-[min(25svh,210px)] min-h-[165px]"><S8Chart active={on} /></div>
-              </Panel>
-            </div>
-          )}
-          <SourceNote>
-            {tab === "growth"
-              ? <>Linear growth in flat ΛCDM (Ωₘ = 0.311, <Cite id="planck2018" />): dark energy flattens growth at late times — computed, not directly measured.</>
-              : <>Plotted on separate physical axes (H₀ in km/s/Mpc; S₈ is dimensionless). H₀: <Cite id="planck2018" />, <Cite id="riess2022" />, <Cite id="wong2020" />. S₈: <Cite id="planck2018" />, <Cite id="heymans2021" />, <Cite id="abbott2022" />.</>}
-          </SourceNote>
-        </Reveal>
-      </div>
-    </Page>
-  );
-}
-
-/* ---------------------------------------------------------------- 19 · the final journey */
+/* ---------------------------------------------------------------- 19 · The Final Journey (Layout J: Final Cinematic Frame) */
 function ScaleReadout({ tRef }: { tRef: React.MutableRefObject<number> }) {
   const a = useRef<HTMLSpanElement>(null);
   const b = useRef<HTMLSpanElement>(null);
@@ -262,7 +288,7 @@ export function S19({ index }: SectionProps) {
 
   const holeOpacity = 1 - smooth(0.0, 0.14, t);
   return (
-    <div className="relative min-h-[100svh] w-full overflow-hidden">
+    <FinalFrameStage>
       <SceneBox index={index} className="absolute inset-0" camera={{ fov: 50, position: [0, 0, 12] }} caption="2D schematic — enable 3D for the zoom-out.">
         <Suspense fallback={null}>
           <FinalZoom tRef={tRef} />
@@ -273,11 +299,11 @@ export function S19({ index }: SectionProps) {
           <BHStart opacity={holeOpacity} />
         </SceneBox>
       )}
-      <motion.div className="pointer-events-none absolute inset-0 bg-void" animate={{ opacity: phase === 2 ? 0.6 : phase === 1 ? 0.22 : 0 }} transition={{ duration: 2.4 }} />
-      <div className="absolute left-0 right-0 top-0 px-[5vw] pt-20 md:pl-[max(7.5vw,72px)]">
+      <motion.div className="pointer-events-none absolute inset-0 bg-[#020307]" animate={{ opacity: phase === 2 ? 0.62 : phase === 1 ? 0.24 : 0 }} transition={{ duration: 2.2 }} />
+      <div className="absolute left-0 right-0 top-0 px-[5vw] pt-20 md:pl-[max(7.2vw,72px)]">
         <div className="flex items-start justify-between gap-6">
           <Head index={index} active={active} title="The Final Journey" size="md" />
-          <Reveal active={active} delay={0.8} className="hidden sm:block"><ScaleReadout tRef={tRef} /></Reveal>
+          <Reveal active={active} delay={0.6} className="hidden sm:block"><ScaleReadout tRef={tRef} /></Reveal>
         </div>
       </div>
 
@@ -297,7 +323,7 @@ export function S19({ index }: SectionProps) {
       </div>
 
       <div className="absolute inset-x-0 bottom-[84px] flex justify-center px-6" data-keep-focus>
-        <div className="glass flex w-[min(680px,94vw)] items-center gap-3 !rounded-full px-4 py-2.5">
+        <div className="flex w-[min(680px,94vw)] items-center gap-3 border border-white/14 bg-[#020307]/82 px-4 py-2.5">
           <MagButton variant="icon" title={playing ? "Pause" : t >= 0.99 ? "Replay" : "Play"} onClick={() => (playing ? (anim.current?.pause(), setPlaying(false)) : start(t >= 0.99 ? 0 : t))} className="!h-8 !w-8 shrink-0">
             <Icon name={playing ? "pause" : t >= 0.99 ? "reset" : "play"} size={13} />
           </MagButton>
@@ -305,13 +331,13 @@ export function S19({ index }: SectionProps) {
             <Sliderless value={t} onChange={(v) => { anim.current?.pause(); setPlaying(false); tRef.current = v; setT(v); }} />
           </div>
           {phase >= 1 && (
-            <button onClick={() => settings.set({ overlay: "quiz" })} className="shrink-0 rounded-full border border-cyan/40 bg-cyan/10 px-3 py-1.5 font-mono text-[9.5px] uppercase tracking-[0.12em] text-cyan transition-colors hover:bg-cyan/20">
+            <button onClick={() => settings.set({ overlay: "quiz" })} className="shrink-0 rounded-sm border border-white/25 bg-white/[0.06] px-3 py-1.5 font-mono text-[9.5px] uppercase tracking-[0.16em] text-ink transition-colors hover:border-ink hover:bg-ink hover:text-void">
               Quiz
             </button>
           )}
         </div>
       </div>
-    </div>
+    </FinalFrameStage>
   );
 }
 
@@ -322,73 +348,86 @@ function Sliderless({ value, onChange }: { value: number; onChange: (v: number) 
         <span className="mono-label !text-ink/60">Black hole → galaxy → cosmic web → voids</span>
         <span className="font-mono text-[11px] text-ink/85 tabular-nums">{Math.round(value * 100)}%</span>
       </div>
-      <input type="range" className="cosmic" min={0} max={1} step={0.002} value={value} onChange={(e) => onChange(parseFloat(e.target.value))} style={{ ["--v" as string]: `${value * 100}%`, ["--c" as string]: "#83e8ff" } as React.CSSProperties} />
+      <input type="range" className="cosmic" min={0} max={1} step={0.002} value={value} onChange={(e) => onChange(parseFloat(e.target.value))} style={{ ["--v" as string]: `${value * 100}%`, ["--c" as string]: "#f2f4f8" } as React.CSSProperties} />
     </label>
   );
 }
 
-/** The starting point of the final journey: a lone black hole, fading as we pull away. */
 function BHStart({ opacity }: { opacity: number }) {
   const tex = useMemo(() => makeStarTexture(1024, 3), []);
   const { anchor, einstein } = useScreenAnchor({ x: 0, y: 0, z: 0 }, 1);
   return <BlackHole rs={1} diskOpacity={opacity} lensTex={tex} lensCenter={anchor} lensEinstein={einstein} lensOpacity={opacity} />;
 }
 
-/* ---------------------------------------------------------------- 20 · references */
+/* ---------------------------------------------------------------- 20 · References and Sources (Premium Scientific Publication) */
 export function S20({ index }: SectionProps) {
   const active = useActive(index);
   return (
     <Page>
-      <div className="grid items-start gap-8 lg:grid-cols-[minmax(320px,0.75fr)_1.25fr] lg:gap-12">
-        <div className="space-y-5 lg:pt-6">
-          <Head index={index} active={active} title="References and Sources" />
-          <P active={active} delay={0.45}>
-            Every number here comes from the sources listed, or is computed from standard theory (ΛCDM with Planck 2018 parameters; Schwarzschild/Kerr geometry; Hawking's formulae). Click any entry to read the original.
+      <div className="grid items-start gap-8 lg:grid-cols-[minmax(280px,0.58fr)_1.42fr] lg:gap-12">
+        <div className="space-y-6 lg:border-r lg:border-white/10 lg:pr-8 lg:pt-2">
+          <Head index={index} active={active} title="References and Sources" size="md" />
+          <P active={active} delay={0.35}>
+            Peer-reviewed publications, observatory collaborations, and cosmological surveys behind every figure in this presentation.
           </P>
-          <Reveal active={active} delay={0.6}>
-            <Panel className="space-y-3 p-4">
-              <div className="mono-label !text-[9.5px]">How to read the labels</div>
-              {[
-                ["observed", "Established observation", "Cited measurements: EHT images, H₀ & S₈ values, black-hole masses, supervoid parameters."],
-                ["model", "Theoretical prediction", "ΛCDM curves, Schwarzschild geometry, Hawking radiation — computed, not measured."],
-                ["debated", "Active debate", "Evolving dark energy, supervoid interpretations, supermassive seeds, the Hubble tension."],
-              ].map(([k, h, t]) => (
-                <div key={k} className="flex items-start gap-3"><Tag kind={k as "observed"}>{h}</Tag><p className="text-[11.5px] leading-snug text-ink/60">{t}</p></div>
-              ))}
-            </Panel>
-          </Reveal>
-          <Reveal active={active} delay={0.8} className="flex flex-wrap items-center gap-3">
+          <div className="space-y-3 border-t hairline pt-4">
+            <div className="mono-label !text-[9px]">Epistemic Labels</div>
+            {[
+              ["observed", "Established measurement (EHT, GRAVITY, H₀, S₈, redshift surveys)."],
+              ["model", "Theoretical prediction (ΛCDM, Schwarzschild/Kerr, Hawking)."],
+              ["debated", "Active debate (dark energy evolution, KBC/Eridanus, tensions)."],
+            ].map(([k, desc]) => (
+              <div key={k} className="space-y-1">
+                <Tag kind={k as "observed"} />
+                <p className="text-[11.5px] leading-snug text-ink/55">{desc}</p>
+              </div>
+            ))}
+          </div>
+          <div className="flex flex-wrap items-center gap-3 pt-2">
             <MagButton variant="solid" onClick={() => settings.set({ overlay: "quiz" })}>
-              <Icon name="quiz" size={14} /> Take Knowledge Check
+              <Icon name="quiz" size={14} /> Knowledge Check
             </MagButton>
-            <MagButton onClick={() => rt.goTo(0)}>Return to the beginning ↑</MagButton>
-            <span className="w-full font-mono text-[9.5px] leading-relaxed text-ink/35">Holes in Space 3.0 · React · Three.js · Motion · Anime.js · Apache ECharts</span>
-          </Reveal>
+            <MagButton onClick={() => rt.goTo(0)}>Back to opening ↑</MagButton>
+          </div>
+          <div className="font-mono text-[9.5px] leading-relaxed text-ink/35">
+            Holes in Space 3.1 · The Cinematic Edition
+          </div>
         </div>
-        <Reveal active={active} delay={0.35} y={40}>
-          <div data-scroll-lock className="scroll-thin max-h-[min(74svh,700px)] space-y-6 overflow-y-auto pr-3">
+
+        <Reveal active={active} delay={0.3} y={24}>
+          <div data-scroll-lock className="scroll-thin max-h-[min(74svh,700px)] space-y-7 overflow-y-auto pr-4">
             {REFERENCES.map((g) => (
-              <div key={g.name}>
-                <div className="sticky top-0 z-10 -mx-1 bg-void/95 px-1 pb-2 pt-1">
-                  <div className="display text-[18px] text-ink">{g.name}</div>
-                  <div className="text-[11.5px] text-ink/40">{g.blurb}</div>
+              <section key={g.name}>
+                <div className="sticky top-0 z-10 flex flex-wrap items-baseline justify-between gap-2 border-b hairline bg-[#020307]/96 pb-2 pt-1">
+                  <h3 className="display text-[19px] text-ink">{g.name}</h3>
+                  <span className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-ink/42">{g.blurb}</span>
                 </div>
-                <ul className="grid gap-2 md:grid-cols-2">
+                <ul className="divide-y divide-white/[0.06]">
                   {g.items.map((r) => (
                     <li key={r.url}>
-                      <a href={r.url} target="_blank" rel="noreferrer noopener" data-liquid="strong" className="glass group block h-full p-3.5 transition-colors hover:border-cyan/50">
-                        <div className="flex items-start justify-between gap-2">
-                          <div className="text-[12.5px] font-medium leading-snug text-ink group-hover:text-cyan">{r.title}</div>
-                          <span className="mt-0.5 shrink-0 text-ink/30 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-cyan">↗</span>
+                      <a
+                        href={r.url}
+                        target="_blank"
+                        rel="noreferrer noopener"
+                        className="group flex items-start justify-between gap-4 py-3 transition-colors hover:bg-white/[0.02]"
+                      >
+                        <div className="min-w-0">
+                          <div className="text-[13px] font-medium leading-snug text-ink/90 group-hover:text-[var(--act-accent)]">
+                            {r.title}
+                          </div>
+                          <div className="mt-0.5 text-[11.5px] text-ink/52">{r.by}</div>
+                          <div className="mt-0.5 text-[11px] text-ink/40">{r.note}</div>
                         </div>
-                        <div className="mt-1 text-[11px] leading-snug text-ink/50">{r.by}</div>
-                        <div className="mt-1 text-[11px] leading-snug text-ink/40">{r.note}</div>
-                        <div className="mt-2 font-mono text-[9px] uppercase tracking-[0.12em] text-cyan/60">used in {r.used}</div>
+                        <div className="shrink-0 text-right">
+                          <span className="block font-mono text-[9px] uppercase tracking-[0.12em] text-ink/40 group-hover:text-[var(--act-accent)]">
+                            {r.used} ↗
+                          </span>
+                        </div>
                       </a>
                     </li>
                   ))}
                 </ul>
-              </div>
+              </section>
             ))}
           </div>
         </Reveal>

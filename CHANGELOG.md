@@ -1,4 +1,42 @@
-# Changelog — Holes in Space 3.0
+# Changelog — Holes in Space 3.1 (The Cinematic Edition)
+
+## Version 3.1 — Complete 20-Slide Composition Redesign
+
+### 10-Archetype Slide Design System (`src/components/SlideLayouts.tsx`)
+- Created reusable presentation primitives (`FullBleedSlide`, `EditorialSplitSlide`, `GiantStatBlock`, `InfographicBand`, `ComparisonStage`, `ExhibitCornerNote`, `DataStoryHeader`, `TimelineRail`, `MinimalExplainLayout`, `FinalFrameStage`) tailored for 16:9 widescreen (1920×1080) and responsive down to laptops.
+
+### Individual Redesign of All 20 Slides
+- **§01 (Opening):** Full-bleed `ParticleTitle` with refined subtitle spacing and restrained navigation cues.
+- **§02 (Two Extremes):** Full-bleed `TwoSides` comparison with top atmospheric gradient scrim and centered editorial title (`Two Extremes of the Universe`).
+- **§03 (Understanding the Universe):** Giant typographic statements (`13.8 Gyr`, `93 Gly`, `>20 orders`) paired with the full-width logarithmic `ScaleLadder` infographic band.
+- **§04 (What Are Cosmic Voids?):** Full-bleed 3D `WebExhibit` exhibit with floating Uniform-vs-Web inset, bottom-left survey stats, and Pan+ 2012 caveat.
+- **§05 (The Cosmic Web):** Full-screen cosmic web visualization with oversized floating title, Millennium Simulation readout, and 4-column bottom structural legend.
+- **§06 (How Do Voids Form?):** Full-bleed Zel'dovich particle simulation with floating `CollapseChart` corner inset and connected 6-node horizontal `TimelineRail`.
+- **§07 (Dark Matter & Dark Energy):** Full-width animated cosmic mass–energy composition infographic bar (`68.9%` Dark Energy · `26.1%` Dark Matter · `4.9%` Ordinary Matter, Planck 2018) above interactive Dark Matter / Dark Energy stages.
+- **§08 (The Giants of Emptiness):** Full-bleed `VoidExplorer` / `KBCRings` stage with giant diameter readout (`≈330 Mly` / `≈2.0 Gly` / `≈1.0 Gly`), inline citations, and bottom `ScaleChart` ribbon.
+- **§09 (What Exists Inside a Void?):** Open-center full-bleed `VoidInterior` starfield with a sleek 4-column bottom dock of interactive flip/focus cards (or galaxy environment chart).
+- **§10 (What Is a Black Hole?):** Full-bleed hero black hole stage with directional scrim, floating `Rₛ = 2GM/c²` callout, and bottom metrics strip.
+- **§11 (How Are Black Holes Born?):** Full-bleed stellar evolution stage with connected 6-node horizontal `TimelineRail` and Sukhbold+ 2016 non-monotonic collapse note.
+- **§12 (Anatomy of a Black Hole):** Full-bleed 3D labeled black hole with horizontal 5-part museum selector bar across the bottom edge.
+- **§13 (Gravitational Lensing):** Full-bleed lensing demonstration with floating `α ≈ 2Rₛ/b` callout and minimal bottom mass/trajectory bar.
+- **§14 (Near the Event Horizon):** Wide data-story header with tab switch between giant live `γ` time-dilation clocks and full-width interactive 3D `SpacetimeWell` curvature funnel.
+- **§15 (Types of Black Holes):** `DataStoryHeader` + full-width logarithmic `MassChart` + 3-column horizontal taxonomy row.
+- **§16 (Hawking Radiation):** Giant thermal comparison (`6.17 × 10⁻⁸ K` vs `2.725 K` CMB vs `2.1 × 10⁶⁷ yr`) + full-width `HawkingChart` + explicit theoretical-only notice.
+- **§17 (Cosmic Voids vs Black Holes):** Clean architectural split comparison matrix with top regime badges and zero nested rounded cards.
+- **§18 (What Do They Teach Us?):** Editorial 3-pillar data story with side-by-side **separate** `H₀ (km/s/Mpc)` and `S₈ (dimensionless)` charts (plus `Growth of structure` tab).
+- **§19 (The Final Journey):** `FinalFrameStage` logarithmic zoom-out with crisp closing statement and Quiz CTA.
+- **§20 (References & Sources):** Publication-style bibliography with left masthead, epistemic label legend, and grouped top-ruled source list.
+
+### Preserved
+- Exact 5-act structure (`src/data/sections.ts`), all 20 sections, all scientific corrections and citations, interactive glossary, 5-question quiz, and exact `public/ambient.mpeg` soundtrack (3.5 MB).
+
+### Verification Note
+- TypeScript (`npx tsc --noEmit`) and production build (`npm run build`) run and verified.
+- Note: Automated browser screenshot capture, visual gallery generation, and ZIP packaging are not available in this environment.
+
+---
+
+# Previous Release — Holes in Space 3.0
 
 ## Version 3.0 — Documentary Art Direction, Layout Diversification & Compositing Upgrade
 
